@@ -8,37 +8,300 @@ const box=$('zixIaMensagens'), status=$('zixIaStatus'), form=$('zixIaForm');
 const input=$('zixIaPergunta'), send=$('zixIaEnviar');
 const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 let history=[];
-function message(role,text){
- const el=document.createElement('div');el.className='zix-ia-msg '+role;
- const who=document.createElement('strong');who.textContent=role==='user'?'Você':'ZixLima IA';
- const p=document.createElement('pre');if(role==='assistant' && window.ZixDownloads && typeof window.ZixDownloads.criarBalao === 'function'){
-    const rx=/```[ \t]*([a-zA-Z0-9_-]*)[ \t]*\r?\n?([\s\S]*?)```/g;
-    let last=0, match, encontrou=false;
-    while((match=rx.exec(text))!==null){
-      encontrou=true;
-      if(match.index>last){
-        const span=document.createElement('span');
-        span.textContent=text.slice(last,match.index);
-        p.appendChild(span);
-      }
-      p.appendChild(
-        window.ZixDownloads.criarBalao(
-          match[2],
-          match[1]||'txt'
-        )
-      );
-      last=rx.lastIndex;
-    }
-    if(last<text.length || !encontrou){
-      const span=document.createElement('span');
-      span.textContent=text.slice(last);
-      p.appendChild(span);
-    }
-  }else{
-    p.textContent=text;
+
+// ZIX_IA_INTERFACE_PREMIUM_V1
+
+function zixCopyButton(value, label='Copiar'){
+ const btn = document.createElement('button');
+ btn.type = 'button';
+ btn.textContent = '📋 '+label;
+ btn.style.cssText = `
+  background:#334155;
+  color:#fff;
+  border:1px solid #64748b;
+  border-radius:8px;
+  padding:7px 10px;
+  font-size:12px;
+  cursor:pointer;
+  white-space:nowrap;
+ `;
+
+ btn.addEventListener('click', async ()=>{
+  let copied=false;
+
+  try{
+   await navigator.clipboard.writeText(value);
+   copied=true;
+  }catch{
+   const area=document.createElement('textarea');
+   area.value=value;
+   area.style.cssText=
+    'position:fixed;left:-9999px;top:0;';
+   document.body.appendChild(area);
+
+   try{
+    area.select();
+    copied=document.execCommand('copy');
+   }catch{
+    copied=false;
+   }finally{
+    area.remove();
+   }
   }
- el.append(who,p);box.append(el);box.scrollTop=box.scrollHeight;
+
+  btn.textContent=copied
+   ? '✅ Copiado!'
+   : 'Não foi possível copiar';
+
+  setTimeout(()=>{
+   btn.textContent='📋 '+label;
+  },2000);
+ });
+
+ return btn;
 }
+
+function zixAppendLinks(container,text){
+
+ const rx=/\[([^\]\n]+)\]\((https?:\/\/[^\s<>"'()]+)\)|(https?:\/\/[^\s<>"'`|*]+)/gi;
+
+ let last=0;
+ let match;
+
+ while((match=rx.exec(text))!==null){
+
+  container.append(
+   document.createTextNode(
+    text.slice(last,match.index)
+   )
+  );
+
+  let url=match[2]||match[3];
+  let suffix='';
+
+  if(!match[2]){
+   while(/[.,;!?)\]}]$/.test(url)){
+    suffix=url.slice(-1)+suffix;
+    url=url.slice(0,-1);
+   }
+  }
+
+  try{
+   const parsed=new URL(url);
+
+   if(!['http:','https:'].includes(parsed.protocol)){
+    throw Error('URL inválida');
+   }
+
+   if(parsed.username||parsed.password){
+    throw Error('URL inválida');
+   }
+
+   // Impede links ficticios do Mercado Livre.
+   const fake=
+    /(^|\.)mercadolivre\.com\.br$/i.test(
+     parsed.hostname
+    ) &&
+    /\/MLB-[A-Z]{4,}(?:-|\/|$)/.test(
+     parsed.pathname
+    );
+
+   if(fake){
+    container.append(
+     document.createTextNode(
+      url+' [link fictício ou inválido]'
+     )
+    );
+   }else{
+    const a=document.createElement('a');
+
+    a.href=parsed.href;
+    a.target='_blank';
+    a.rel='noopener noreferrer';
+
+    a.textContent=(match[1]||url)+' ↗';
+
+    a.title=parsed.href;
+
+    a.style.cssText=`
+     color:#93c5fd;
+     text-decoration:underline;
+     overflow-wrap:anywhere;
+     word-break:break-word;
+     cursor:pointer;
+    `;
+
+    container.appendChild(a);
+   }
+  }catch{
+   container.append(
+    document.createTextNode(match[0])
+   );
+  }
+
+  if(suffix){
+   container.append(
+    document.createTextNode(suffix)
+   );
+  }
+
+  last=rx.lastIndex;
+ }
+
+ container.append(
+  document.createTextNode(text.slice(last))
+ );
+}
+
+function zixCodeBlock(code,language){
+
+ const wrap=document.createElement('div');
+
+ wrap.style.cssText=`
+  background:#0f172a;
+  color:#e2e8f0;
+  border:1px solid #475569;
+  border-radius:10px;
+  margin:12px 0;
+  overflow:hidden;
+  min-width:0;
+  max-width:100%;
+ `;
+
+ const header=document.createElement('div');
+
+ header.style.cssText=`
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:8px;
+  background:#1e293b;
+ `;
+
+ const title=document.createElement('span');
+ title.textContent=language||'Código';
+ title.style.fontSize='12px';
+
+ header.append(
+  title,
+  zixCopyButton(code,'Copiar código')
+ );
+
+ wrap.appendChild(header);
+
+ // Preserva o sistema de downloads existente.
+ if(window.ZixDownloads &&
+    typeof window.ZixDownloads.criarBalao==='function'){
+
+  try{
+   const balao=window.ZixDownloads.criarBalao(
+    code,language||'txt'
+   );
+
+   if(balao instanceof Node){
+    wrap.appendChild(balao);
+    return wrap;
+   }
+  }catch(e){
+   console.warn('Balão de download indisponível');
+  }
+ }
+
+ const pre=document.createElement('pre');
+
+ pre.textContent=code;
+
+ pre.style.cssText=`
+  margin:0;
+  padding:12px;
+  overflow-x:auto;
+  white-space:pre;
+  font-size:13px;
+  line-height:1.6;
+ `;
+
+ wrap.appendChild(pre);
+ return wrap;
+}
+
+function message(role,text){
+
+ text=String(text??'');
+
+ const el=document.createElement('div');
+ el.className='zix-ia-msg '+role;
+
+ const top=document.createElement('div');
+
+ top.style.cssText=`
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:10px;
+ `;
+
+ const who=document.createElement('strong');
+
+ who.textContent=role==='user'
+  ?'Você'
+  :'🤖 ZixLima IA';
+
+ top.appendChild(who);
+
+ if(role==='assistant'){
+  top.appendChild(
+   zixCopyButton(text,'Copiar resposta')
+  );
+ }
+
+ el.appendChild(top);
+
+ const content=document.createElement('div');
+
+ content.style.cssText=`
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  line-height:1.65;
+  font-family:inherit;
+  max-width:100%;
+ `;
+
+ if(role==='assistant'){
+
+  const rx=/```[ \t]*([a-zA-Z0-9_+-]*)[ \t]*\r?\n([\s\S]*?)```/g;
+
+  let last=0;
+  let m;
+
+  while((m=rx.exec(text))!==null){
+
+   zixAppendLinks(
+    content,text.slice(last,m.index)
+   );
+
+   content.appendChild(
+    zixCodeBlock(m[2],m[1])
+   );
+
+   last=rx.lastIndex;
+  }
+
+  zixAppendLinks(content,text.slice(last));
+
+ }else{
+  content.textContent=text;
+ }
+
+ el.appendChild(content);
+ box.appendChild(el);
+ box.scrollTop=box.scrollHeight;
+}
+
+
 function setStatus(s){status.textContent=s;}
 async function adminToken(){
  const {data:{session},error:sessionError}=await db.auth.getSession();
