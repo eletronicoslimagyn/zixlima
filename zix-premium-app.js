@@ -277,9 +277,7 @@ function zpGroupClause(name){
  for(const i of g.items){if(!broad.has(i.key)&&zpSearchSub(i))clauses.push('and(category.eq.'+i.key+','+zpSubClause(zpSearchSub(i))+')');}
  return clauses.join(',');
 }
-const zpRoot=document.createElement('section');zpRoot.id='zpCategories';zpRoot.setAttribute('aria-label','Categorias de anúncios');
-zpRoot.innerHTML='<div id="zpQuick"></div><section id="zpMenu" hidden><h2>Todas as categorias</h2><div id="zpMenuGrid"></div></section><p id="zpFilterStatus" aria-live="polite"></p>';
-$('categories').before(zpRoot);
+const zpRoot=$('zpCategories');
 const zpQuick=$('zpQuick'),zpMenu=$('zpMenu'),zpGrid=$('zpMenuGrid');
 function zpSelect(base,sub='',name='Todos os anúncios',btn=null,group=''){
  cat=base;zpSub=sub;zpGroup=group||zpFindGroup(base,sub)?.name||'';zpSyncSidebar(base,sub,zpGroup,name);
@@ -464,7 +462,7 @@ const photos=[];for(let i=0;i<optimized.length;i++){
  if(zixPhotoInfo)zixPhotoInfo.textContent=`Enviando foto ${i+1} de ${optimized.length} (${window.ZixImageOptimizer.formatSize(file.size)})...`;
  const ext=file.type==='image/webp'?'webp':file.type==='image/png'?'png':'jpg';
  const path=`${user.id}/${crypto.randomUUID()}.${ext}`;
- const {error}=await db.storage.from('listing-images').upload(path,file,{contentType:file.type,upsert:false});
+ const {error}=await db.storage.from('listing-images').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'86400'});
  if(error)throw error;
  photos.push(db.storage.from('listing-images').getPublicUrl(path).data.publicUrl);
 }const phone=String(f.get('phone')||'').replace(/\D/g,'');if(phone&&(phone.length<10||phone.length>15))throw Error('WhatsApp inválido.');let description=String(f.get('description')||'').trim();const zpValue=selected.sub||'';if(zpValue)description='SUBCATEGORIA: '+zpValue+'\n'+description;if(f.get('category')==='alugueis'){const type=String(f.get('rental_type')||''),period=String(f.get('rental_period')||'');if(!type||!period)throw Error('Informe o tipo e período do aluguel.');description=`TIPO DE ALUGUEL: ${type}\nPERÍODO: ${period}\nQUARTOS: ${f.get('rental_rooms')||'Não informado'}\nCAUÇÃO: ${f.get('rental_deposit')||'A combinar'}\n\n${description}`}const payload={user_id:user.id,title:String(f.get('title')).trim(),description,category:String(f.get('category')),price:Number(f.get('price')),city:String(f.get('city')).trim(),state:String(f.get('state')).trim().toUpperCase(),phone:phone||null,photos,status:'pending'};if(editingId){
