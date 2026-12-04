@@ -3,11 +3,18 @@
 if(document.getElementById('zixm-root'))return;
 const conf=window.ZIX_MASCOTE_CONFIG||{},apiUrl=typeof conf.apiUrl==='string'?conf.apiUrl.trim():'',siteKey=typeof conf.siteKey==='string'?conf.siteKey.trim():'';
 const src=document.currentScript?.src||new URL('./zix-mascote.js',document.baseURI).href,asset=new URL('zix-mascote.webp',src).href;
+const mobileAsset=new URL(
+    'zix-mascote-mobile-master4.webp',src
+).href;
+const mobileSrcset=document.body.classList.contains(
+    'zix-premium-home'
+)?` srcset="${mobileAsset} 256w, ${asset} 351w" sizes="(max-width:650px) 80px, 351px"`:'';
+
 const fallback={enabled:true,enable_ai:true,show_guidance:true,greeting:'Olá! 👋 Sou o Zix. Posso ajudar com anúncios, cadastro e dúvidas sobre o ZixLima.',bubble_text:'Dúvidas? Fale com o Zix',nudge_text:'Quer ajuda para preencher seu anúncio? Posso orientar você!',quick_actions:[{label:'Criar anúncio',question:'Quero ajuda para preencher um anúncio',kind:'wizard'},{label:'Planos',question:'Como funcionam os planos?',kind:'question'},{label:'Atendimento',question:'Como falar com um atendente?',kind:'question'}],rules:[{title:'Como anunciar',keywords:'anunciar,anúncio,publicar',answer:'Clique em Anunciar, faça login ou cadastro e preencha categoria, título, preço, descrição e fotos. Revise antes de publicar.',active:true},{title:'Planos',keywords:'plano,preço,grátis,básico,profissional',answer:'Confira os planos e valores atualizados na área de publicação de anúncios.',active:true},{title:'Atendimento',keywords:'whatsapp,atendente,humano,suporte',answer:'O botão do WhatsApp fica logo abaixo do mascote, na lateral direita da página.',active:true},{title:'Segurança',keywords:'golpe,fraude,senha,segurança',answer:'Não compartilhe senhas, códigos ou dados bancários. Verifique o anunciante antes de negociar.',active:true}],field_selectors:{title:'',price:'',description:'',city:''}};
 let settings={...fallback},active=false,busy=false,token='',widgetId=null,turnHistory=[],captchaStarted=false;
 const root=document.createElement('div');root.id='zixm-root';
 root.innerHTML=`<div class="zixm-panel" id="zixm-panel" hidden role="dialog" aria-modal="false" aria-label="ZixLima Assistente Virtual">
- <div class="zixm-head"><img alt="" src="${asset}"><div><strong>Zix • Assistente Virtual</strong><small>Orientação e dúvidas do ZixLima</small></div><button type="button" class="zixm-close" id="zixm-close" aria-label="Fechar conversa">×</button></div>
+ <div class="zixm-head"><img alt="" src="${asset}"${mobileSrcset}><div><strong>Zix • Assistente Virtual</strong><small>Orientação e dúvidas do ZixLima</small></div><button type="button" class="zixm-close" id="zixm-close" aria-label="Fechar conversa">×</button></div>
  <div class="zixm-messages" id="zixm-messages" role="log" aria-live="polite"></div>
  <div class="zixm-wizard" id="zixm-wizard" hidden>
   <div class="zixm-wizard-head"><strong>📝 Vamos montar seu anúncio</strong><button id="zixm-wizard-close" type="button" aria-label="Voltar ao chat">×</button></div>
@@ -26,7 +33,7 @@ root.innerHTML=`<div class="zixm-panel" id="zixm-panel" hidden role="dialog" ari
  <div class="zixm-challenge" id="zixm-challenge"></div><div class="zixm-status" id="zixm-status" aria-live="polite"></div>
  <form class="zixm-form" id="zixm-form"><textarea id="zixm-input" rows="1" maxlength="700" placeholder="Escreva sua dúvida..." aria-label="Sua pergunta"></textarea><button class="zixm-send" type="submit" id="zixm-send" aria-label="Enviar mensagem">➤</button></form>
  <div class="zixm-note">Não envie senhas, CPF ou dados bancários.</div></div>
- <button class="zixm-launch" id="zixm-launch" type="button" aria-label="Abrir mascote ZixLima" aria-expanded="false"><img alt="Mascote ZixLima" src="${asset}"><span class="zixm-label" id="zixm-label"></span></button>`;
+ <button class="zixm-launch" id="zixm-launch" type="button" aria-label="Abrir mascote ZixLima" aria-expanded="false"><img alt="Mascote ZixLima" src="${asset}"${mobileSrcset}><span class="zixm-label" id="zixm-label"></span></button>`;
 (document.body||document.documentElement).append(root);
 const $=id=>root.querySelector('#'+id);const panel=$('zixm-panel'),opener=$('zixm-launch'),messages=$('zixm-messages'),input=$('zixm-input'),status=$('zixm-status'),wizard=$('zixm-wizard');
 const limit=(v,n)=>String(v??'').trim().slice(0,n);

@@ -1,0 +1,450 @@
+
+/* zix-boost.css */
+#zixBoostShowcase{max-width:1160px;margin:24px auto;padding:0 20px}#zixBoostShowcase[hidden]{display:none!important}.zix-boost-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}.zix-boost-card{background:white;border:1px solid #bfd2ec;border-radius:14px;padding:12px;display:grid;gap:5px;color:#173c65;box-shadow:0 3px 10px #1231}.zix-boost-card img{width:100%;height:150px;object-fit:cover;border-radius:8px}.zix-boost-card small{display:inline-block;width:max-content;padding:4px 8px;border-radius:8px;background:#e9f2ff;color:#1058ab;font-weight:bold}.zix-boost-admin-row{padding:12px;margin:10px 0;border:1px solid #cee;border-radius:10px}.zix-boost-admin-row select,.zix-boost-admin-row input{max-width:160px}
+
+.zix-boost-request-button{margin:20px;padding:12px 20px;border:0;border-radius:10px;background:#1761d3;color:#fff;font-weight:bold}.zix-boost-dialog form{display:grid;gap:12px;padding:15px}.zix-boost-dialog select{width:100%;max-width:500px}
+
+/* ZixLima impulsionamento v4 — estilo premium, 100% escopado */
+.zix-boost-request-button{margin:20px auto;display:flex;justify-content:center;align-items:center;padding:15px 23px;border:0;border-radius:16px;background:linear-gradient(120deg,#067f83,#0c61b7);color:#fff;font-size:16px;font-weight:800;letter-spacing:.01em;box-shadow:0 12px 26px #075a8d38;cursor:pointer;min-height:50px}
+.zix-boost-request-button:disabled{opacity:.6;cursor:wait}
+.zix-boost-dialog{border:0;padding:0;border-radius:26px;width:min(640px,calc(100vw - 22px));max-height:min(90dvh,820px);overflow-y:auto;box-shadow:0 24px 84px #00152b9c;color:#172b43;background:#fff;overscroll-behavior:contain}
+.zix-boost-dialog::backdrop{background:#091c38a8;backdrop-filter:blur(3px)}
+.zix-boost-modal,.zix-boost-dialog *{box-sizing:border-box}
+.zix-boost-modal-head{position:relative;padding:24px 26px 22px;color:white;background:linear-gradient(125deg,#06233d,#0b5271 68%,#087f79);text-align:left}
+.zix-boost-eyebrow{color:#46d9c7!important;letter-spacing:.13em;font-weight:900;font-size:11px;text-transform:uppercase;margin:0 0 10px}
+.zix-boost-modal-head h2{font-size:clamp(25px,5vw,32px);line-height:1.13;color:#fff;margin:2px 30px 10px 0;font-weight:850}
+.zix-boost-modal-head p{margin:0;color:#d2e9f0;line-height:1.5;font-size:14px}
+.zix-boost-close{position:absolute;right:16px;top:17px;border:1px solid #ffffff50;border-radius:12px;background:#ffffff14;color:#fff;font-size:19px;min-width:42px;min-height:42px;cursor:pointer}
+.zix-boost-dialog .zix-boost-form{display:grid;gap:14px;padding:20px 25px 25px;background:#fff;color:#172b43}
+.zix-boost-steps{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#44718d;font-size:11px;font-weight:800}
+.zix-boost-steps span{border-radius:30px;background:#eaf6f8;padding:7px 12px}
+.zix-boost-dialog .zix-boost-label{font-size:13px;font-weight:850;color:#20364d;display:block;margin:0}
+.zix-boost-dialog :is(select,textarea,input[type=number]){font-size:15px;background:#fff!important;border:1.5px solid #b9cee0!important;border-radius:12px!important;padding:12px 13px!important;max-width:100%!important;width:100%!important;color:#172b43!important;box-sizing:border-box;min-height:48px}
+.zix-boost-dialog textarea{resize:vertical;min-height:75px}
+.zix-boost-dialog :is(input,select,textarea):focus-visible{outline:3px solid #34b9b666;outline-offset:1px}
+.zix-boost-dialog .zix-boost-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zix-boost-type,.zix-boost-channel{cursor:pointer;display:flex!important;align-items:flex-start;gap:10px;min-width:0;border:1.5px solid #d4e3ec;border-radius:14px;padding:13px 12px!important;background:#f8fbfd!important;color:#172c42!important}
+.zix-boost-type:has(input:checked),.zix-boost-channel:has(input:checked){background:#e5f8f5!important;border-color:#008c84;box-shadow:0 0 0 1px #008c8430}
+.zix-boost-dialog .zix-boost-type input,.zix-boost-dialog .zix-boost-channel input{accent-color:#008c84!important;flex:0 0 18px!important;width:18px!important;height:18px!important;min-height:18px!important;margin:2px 0 0!important;padding:0!important}
+.zix-boost-type span,.zix-boost-channel span{display:grid;gap:5px;line-height:1.3}
+.zix-boost-type strong,.zix-boost-channel strong{font-size:14px;color:#102c43!important}
+.zix-boost-type small,.zix-boost-channel small{font-size:12px;color:#567288!important;line-height:1.35}
+.zix-boost-internal,.zix-boost-traffic{display:grid;gap:12px;margin:0;padding:0}
+.zix-boost-internal[hidden],.zix-boost-traffic[hidden]{display:none!important}
+.zix-boost-channels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.zix-boost-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.zix-boost-two label{font-size:13px;font-weight:800;display:grid;gap:6px;color:#20364d}
+.zix-boost-help{font-size:12px;line-height:1.5;color:#63758c;margin:0}
+.zix-boost-summary{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px;border:1px solid #bee3e4;border-radius:15px;background:#edf9f8}
+.zix-boost-summary div{display:grid;gap:4px;min-width:0}.zix-boost-summary small{font-size:12px;color:#446f73}.zix-boost-summary strong{font-size:15px;color:#075e65;overflow-wrap:anywhere}
+.zix-boost-summary-price{text-align:right;flex-shrink:0;max-width:48%}
+.zix-boost-alert{min-height:20px;margin:0!important;font-size:13px;color:#944326;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.zix-boost-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
+.zix-boost-dialog .zix-boost-actions button{min-height:50px;padding:12px;border-radius:13px!important;cursor:pointer;font-size:15px;font-weight:850;margin:0!important}
+.zix-boost-cancel{background:#edf2f6!important;color:#30465b!important;border:1px solid #cbd7e2!important}
+.zix-boost-submit{background:linear-gradient(115deg,#098e87,#0873a6)!important;color:white!important;border:0!important}
+.zix-boost-submit:disabled{opacity:.5}
+@media(max-width:500px){.zix-boost-dialog{border-radius:21px;width:calc(100vw - 14px);max-height:92dvh}.zix-boost-modal-head{padding:21px 18px}.zix-boost-dialog .zix-boost-form{padding:17px 15px 20px;gap:12px}.zix-boost-dialog .zix-boost-choice,.zix-boost-channels,.zix-boost-two{grid-template-columns:1fr}.zix-boost-summary{flex-wrap:wrap}.zix-boost-summary-price{max-width:100%}}
+
+/* Painel ADMIN: solicitações e histórico */
+#zixBoostAdminPanel{border-radius:20px;background:#f4f8fc;color:#172b43;padding:clamp(15px,3vw,27px);border:1px solid #c9dbe9;box-sizing:border-box}
+.zix-boost-admin-title{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:20px}
+#zixBoostAdminPanel .zix-boost-admin-title h2{color:#12304a;font-size:clamp(21px,3vw,28px);margin:0 0 8px}
+#zixBoostAdminPanel .zix-boost-admin-title p:not(.zix-boost-eyebrow){margin:0;color:#516b7d;line-height:1.5}
+.zix-boost-refresh{background:#176f95;color:white;border:none;border-radius:10px;padding:12px 16px;font-weight:800;min-height:45px;white-space:nowrap;cursor:pointer}
+.zix-boost-admin-toolbar{display:grid;gap:15px}
+#zixBoostAdmSearch{box-sizing:border-box;max-width:100%;width:100%;background:#fff;border:1px solid #c1d4e2;border-radius:12px;padding:14px;font-size:15px;min-height:50px;color:#17344d}
+.zix-boost-admin-subtabs{display:flex;flex-wrap:wrap;gap:8px}
+.zix-boost-subtab{flex:1 1 130px;border-radius:12px;padding:12px 14px;border:1px solid #cadbe9;background:white;color:#1e4c67;cursor:pointer;font-weight:800}
+.zix-boost-subtab.current{background:linear-gradient(120deg,#135a86,#00938c);color:#fff;border-color:#067d8a}
+#zixBoostAdmMsg{font-size:13px;color:#4d697b;margin:18px 0}
+.zix-boost-admin-list{display:grid;gap:14px}
+#zixBoostAdminPanel .zix-boost-admin-row{box-sizing:border-box;border-radius:17px;padding:18px;margin:0;background:white;border:1px solid #d4e4ed;box-shadow:0 2px 14px #0c35530e;color:#1a3044}
+.zix-boost-rowtop{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:10px}
+.zix-boost-id{font-size:13px;letter-spacing:.03em;color:#166a82;overflow-wrap:anywhere}
+.zix-boost-status{font-size:11px;font-weight:850;padding:6px 10px;border-radius:20px;background:#e6eff7;color:#234964}
+.zix-boost-status.ativo{background:#d6f9e8;color:#116c4a}.zix-boost-status.rejeitado,.zix-boost-status.cancelado{background:#ffe3e3;color:#9f3131}.zix-boost-status.solicitado{background:#fff4d1;color:#875b08}
+#zixBoostAdminPanel .zix-boost-admin-row h3{color:#112f46;font-size:17px;margin:10px 0 4px;overflow-wrap:anywhere}
+.zix-boost-platforms{font-size:14px;font-weight:750;color:#0b777a;margin:2px 0 10px}
+.zix-boost-metadata{display:flex;flex-wrap:wrap;gap:8px}.zix-boost-metadata span{border-radius:9px;background:#eef5f8;color:#4a6479;padding:6px 8px;font-size:12px}
+.zix-boost-detail{font-size:13px;line-height:1.45;color:#52697f;overflow-wrap:anywhere;margin:9px 0 2px}
+.zix-boost-admin-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px;padding-top:13px;border-top:1px solid #e0e9ef}
+#zixBoostAdminPanel .zix-boost-action{box-sizing:border-box;width:auto;max-width:100%;border-radius:10px;padding:10px 13px;min-height:42px;cursor:pointer;color:#255470;background:#eaf2f7;border:1px solid #cee0ec;font-size:13px;font-weight:800;margin:0}
+#zixBoostAdminPanel .zix-boost-action.good{background:#d6f6e8;border-color:#9ce1c1;color:#145c41}
+#zixBoostAdminPanel .zix-boost-action.bad{background:#ffeaea;border-color:#f0c0be;color:#a33232}
+#zixBoostAdminPanel .zix-boost-action.subtle{background:#f5f6f8;color:#5b6677}
+.zix-boost-empty{background:white;border:1px dashed #bdcfdc;border-radius:12px;padding:22px;text-align:center;color:#566f81}
+.zix-boost-history{margin-top:25px;padding:17px;border:1px solid #c6dbe7;background:white;border-radius:13px;color:#243f58}
+.zix-boost-history[hidden]{display:none!important}.zix-boost-logline{display:grid;gap:5px;padding:11px 0;border-bottom:1px solid #e3ebef;font-size:12px;overflow-wrap:anywhere}.zix-boost-logline small{color:#53697f}
+.zix-boost-advanced{margin-top:25px;padding:12px;border:1px solid #d1e1eb;border-radius:14px;background:#fff}.zix-boost-advanced>summary{cursor:pointer;font-weight:800;color:#206184;padding:8px}
+@media(max-width:640px){.zix-boost-admin-title{align-items:flex-start;flex-direction:column}.zix-boost-refresh{width:100%}#zixBoostAdminPanel .zix-boost-admin-row{padding:14px}}
+
+
+/* zix-boost-extra.css */
+.zix-boost-service-price{margin:12px 0;padding:13px 17px;border-radius:12px;background:#e4f5f0;color:#085e54;font-weight:750}.zix-boost-services{display:grid;gap:10px}.zix-boost-services .zix-boost-channel{cursor:pointer}#zixTrafficServiceSettings{margin:24px 0}#zixTrafficServiceSettings .zix-plan-card{margin:15px 0}
+
+/* zix-afiliados.css */
+/* Afiliados: isolado dos classificados comuns */
+.zix-affiliate-section{margin:20px 0 30px;padding:18px;border-radius:16px;background:var(--zz-panel,#fff);border:1px solid var(--zz-border,#d8e4f0)}
+.zix-affiliate-section h2{margin:0 0 6px;color:var(--zz-text,#123)}
+.zix-affiliate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}
+.zix-affiliate-card{min-width:0;border-radius:14px;border:1px solid #d5e3ef;overflow:hidden;background:#fff;color:#18283b}
+.zix-affiliate-card img{display:block;width:100%;height:165px;object-fit:contain;background:#f1f5fa}
+.zix-affiliate-card-body{padding:12px}
+.zix-affiliate-card h3{font-size:17px;line-height:1.3;margin:7px 0}
+.zix-affiliate-card p{font-size:13px;overflow-wrap:anywhere}
+.zix-affiliate-card strong{font-size:20px;color:#0c55ab}
+.zix-affiliate-card a{display:block;margin-top:10px;text-align:center;padding:11px;border-radius:10px;background:#1263df;color:#fff;font-weight:800}
+.zix-affiliate-notice{font-size:12px;color:#53647b}
+#zixAffiliateAdmin .zix-affiliate-entry{padding:12px 0;border-bottom:1px solid #e5e7eb}
+#zixAffiliateAdmin .zix-affiliate-entry button{margin-right:9px}
+
+
+/* zix-premium-home.css */
+/* ZixLima Classificados — home independente, v3. */
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#14243e;background:#f6f8fb}*{box-sizing:border-box}body{margin:0;--bg:#f6f8fb;--panel:#fff;--ink:#14243e;--muted:#5f7086;--line:#dce4ed;--blue:#075fc6;--navy:#071f42;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}body[data-zz-theme=dark]{--bg:#0b1422;--panel:#142238;--ink:#f1f5fd;--muted:#b1c0d6;--line:#35465d;--blue:#82baff}button,input,select,textarea{font:inherit}button,a,input,select{touch-action:manipulation}button{cursor:pointer}a{color:inherit;text-decoration:none}button:disabled{opacity:.6;cursor:wait}[hidden]{display:none!important}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ff8a20;outline-offset:3px}.wrap{max-width:1510px;width:calc(100% - 48px);margin-inline:auto}h1,h2,h3,p{margin-top:0}h2{font-size:21px;line-height:1.25}h3{line-height:1.3}input,select,textarea{min-width:0;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}input:focus,select:focus,textarea:focus{border-color:var(--blue)}.primary,.ghost{padding:10px 14px;border-radius:9px;font-weight:750;border:1px solid var(--line);background:var(--panel);color:var(--blue)}.primary{background:#075fc6;color:#fff;border-color:#075fc6}.primary:hover{filter:brightness(.95)}
+#zpHeader{background:#061b38;color:#fff;border-bottom:1px solid #2b5b8c;position:relative;z-index:5}.top{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:78px;padding-block:10px}.top nav{display:flex;align-items:center;gap:17px;flex-wrap:wrap}.top nav a{white-space:nowrap;font-size:13px;font-weight:650}.top nav a:hover{color:#ffab49}.top nav a:first-child{color:#ffac45}.top .actions{display:flex;align-items:center;gap:7px;flex-shrink:0}.top .ghost,#zzThemeToggle{color:white;background:transparent;border:1px solid #4575a8;border-radius:9px;min-height:40px;padding:8px 12px}.top #postBtn{background:#e96d00;border-color:#e96d00;color:white;white-space:nowrap}.top #zixCadastroTopo{font-size:12px;min-height:40px;padding:8px;background:transparent;color:white;border:1px solid #4575a8;border-radius:9px;box-shadow:none}#zpBrand{display:flex;align-items:center;gap:10px;font-size:29px;font-weight:850;line-height:1;letter-spacing:-.8px;flex-shrink:0}#zpBrand img{width:60px;height:60px;object-fit:contain}#zpBrand small{display:block;font-size:19px;color:#ff9b28;letter-spacing:-.2px;margin-top:2px}
+.hero{background:#082044 url('./assets/zixlima-identidade/premium-banner-v3.webp') right center/auto 100% no-repeat;position:relative;color:white;isolation:isolate}.hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#071e41 0%,#071e41 38%,#071e41ee 48%,#071e4122 76%,transparent 100%);z-index:-1}.zpHeroInner{min-height:230px;display:flex;align-items:center;gap:24px;padding-block:30px 44px}.zpHeroCopy{max-width:620px}.zpHeroCopy h1{font-size:clamp(27px,3.15vw,47px);line-height:1.05;letter-spacing:-1.5px;margin:0 0 10px}.zpHeroCopy h1 span{color:#ffa12e}.zpHeroCopy p{font-size:17px;color:#e1ebf7;margin-bottom:20px}.zpBenefits{display:flex;gap:16px;flex-wrap:wrap;color:#e3ecf7;font-size:12px;font-weight:600}.zpHeroCrest{width:clamp(85px,12vw,165px);height:auto;object-fit:contain;max-height:160px}.zpSearch{position:relative;margin-top:-24px;z-index:2}#searchForm{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr) auto;background:var(--panel);border:1px solid var(--line);padding:6px;gap:8px;border-radius:14px;box-shadow:0 4px 16px #122c4c12}#searchForm input{border:0;padding:12px;font-size:15px}#searchForm #city{border-left:1px solid var(--line);border-radius:0}#searchForm button{background:#e96d00;border-color:#e96d00;padding-inline:30px}
+.content{padding-block:20px 36px}#zpCategories{margin-bottom:16px}#zpQuick{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:8px}#zpQuick button{min-height:83px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;gap:5px;font-size:12px;font-weight:700;line-height:1.25}#zpQuick button span{font-size:25px;line-height:1;color:var(--blue)}#zpQuick button:hover,#zpQuick button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}#zpQuick #zpAll{background:#0a2b54;color:#fff;border-color:#0a2b54}#zpQuick #zpAll span{color:#ff9a22}#zpMenu{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:10px}#zpMenu h2{font-size:18px}#zpMenuGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}#zpMenuGrid h3{font-size:14px;color:var(--blue);margin-bottom:4px}#zpMenuGrid button{display:block;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:6px 0;font-size:13px}#zpMenuGrid button:hover,#zpMenuGrid button[aria-pressed=true]{color:var(--blue);text-decoration:underline}#zpFilterStatus{font-size:13px;color:var(--muted);margin:6px 0 0}#zpFilterStatus:empty{display:none}
+.zpMarketplace{display:grid;grid-template-columns:minmax(180px,230px) minmax(0,1fr) minmax(210px,275px);align-items:start;gap:16px}.zpResults{min-width:0}#zpSidebar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}.zpSideHead{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:14px}.zpSideHead h2{margin:0;font-size:18px}.zpSideHead button{border:0;background:none;color:var(--blue);font-size:12px}.zpField,#zpPriceFilters label{display:grid;gap:5px;font-size:12px;font-weight:650;margin-bottom:12px}.zpField input,.zpField select,#zpPriceFilters input{width:100%;padding:8px;font-size:13px}#zpPriceFilters summary{font-size:13px;font-weight:700;cursor:pointer;margin:8px 0}#zpPriceFilters>div{display:grid;grid-template-columns:1fr 1fr;gap:7px}#zpPriceFilters label{margin:0}#zpPriceFilters button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:8px;font-size:12px;font-weight:700}#zpPriceFilters #zpApplyPrice{background:#e96d00;color:#fff;border:0}#zpPriceError{font-size:12px;color:#b42318;margin:6px 0}#zpPriceError:empty{display:none}#rentalFilter{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;font-size:12px}#rentalFilter select{width:100%;margin-top:5px}
+.sectionTitle{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:0 0 13px}.sectionTitle h2{margin:0;border-left:3px solid #f58212;padding-left:9px}.sectionTitle p{font-size:12px;color:var(--muted);margin:4px 0 0}.sectionTitle select{font-size:12px;max-width:145px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{min-width:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel);cursor:pointer;transition:border-color .15s}.card:hover{border-color:var(--blue)}.cover{width:100%;height:auto;aspect-ratio:4/3;display:block;object-fit:cover;background:var(--line)}.placeholder{display:grid;place-items:center;aspect-ratio:4/3;background:var(--line);font-size:34px}.cardbody{padding:10px}.cardbody h3{font-size:14px;margin:4px 0 5px;overflow-wrap:anywhere}.cardbody .price{color:var(--blue);font-size:18px;font-weight:850}.muted{color:var(--muted);font-size:12px;margin:5px 0;overflow-wrap:anywhere}.chip{display:inline-block;border-radius:5px;background:var(--bg);color:var(--muted);padding:3px 6px;font-size:11px}.status{font-size:11px;overflow-wrap:anywhere;color:var(--muted);margin-bottom:4px}#listing .status{font-size:10px}.zix-share-actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.zix-share-button{font-size:10px!important;padding:5px!important;white-space:normal}.notice,.empty{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);grid-column:1/-1}.more{text-align:center;margin:14px 0}.mine{margin-top:28px}body:not(.zix-abrir-meus) #meus{display:none!important}
+#empresas-zixlima{background:#08244b;color:#fff;border-radius:12px;padding:18px;overflow:hidden;border:1px solid #1b4c83}.zpEmpresaBrand{display:flex;align-items:center;gap:8px;margin-bottom:12px}.zpEmpresaBrand img{width:52px;height:52px;object-fit:contain}.zpEmpresaBrand h2{font-size:23px;line-height:1.05;margin:0;letter-spacing:-.5px}.zpEmpresaBrand h2 span{display:block;color:#ff9e2a}#empresas-zixlima p{font-size:14px;margin:0 0 10px;color:#e6edf7}#empresas-zixlima ul{padding-left:18px;margin:12px 0;font-size:13px;color:#e6edf7}#empresas-zixlima li{margin:5px 0}#empresas-zixlima li::marker{color:#ff9e2a}.zpCompanyContact{display:block;text-align:center;background:#e96d00;color:#fff;font-weight:750;border-radius:8px;padding:12px 6px;margin:15px 0}.zpCompanyLinks{display:grid;gap:6px;border-top:1px solid #ffffff24;padding-top:10px}.zpCompanyLinks a{display:flex;justify-content:space-between;font-size:13px;color:#dceaff;padding:4px 0}.zpCompanyLinks a:hover{text-decoration:underline}
+#zixBoostShowcase{width:100%;margin:0 0 15px}#zixBoostShowcase h2{font-size:19px}#zixAffiliateShowcase,#zixPlanos{margin-top:24px}.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.category{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:12px;border-radius:10px}.category b{display:block}.category.active{border-color:var(--blue)}
+footer{background:#071d3a;color:#dce6f6;padding:26px 0 10px;font-size:13px}footer a:hover{text-decoration:underline}.zz-footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px;border-top:1px solid #ffffff24;padding-top:16px}.zz-footer p{margin:5px 0;overflow-wrap:anywhere}.zix-social-footer a{display:flex;align-items:center;gap:5px;overflow-wrap:anywhere}.zix-social-footer svg{width:16px;height:16px;stroke:currentColor;fill:none}.zix-admin-footer{display:flex;justify-content:flex-start;padding:0!important}#zixAdminDiscreto{display:grid;place-items:center;width:44px;height:44px;color:#9aa8ba;opacity:.8;background:none;border:0}#zixAdminDiscreto svg{width:14px;height:14px}#zzixbrWhats{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));right:16px;width:44px;height:44px;display:grid;place-items:center;background:#08783e;border:0;border-radius:50%;box-shadow:none;filter:none;z-index:1000;animation:none}#zzixbrWhats svg{width:26px;height:26px;filter:none}
+dialog{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0;width:min(94vw,580px);max-height:90dvh;overflow:auto}dialog::backdrop{background:#07172b99}.modal{padding:24px;position:relative}.modal label{display:block;margin:12px 0;font-size:14px;font-weight:650}.modal input:not([type=checkbox]),.modal select,.modal textarea{display:block;width:100%;margin-top:5px}.modal p{color:var(--muted)}.modalActions{display:flex;gap:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.close{position:absolute;right:12px;top:10px;border:0;background:none;color:var(--ink);font-size:20px}.detailPhoto{width:100%;max-height:340px;object-fit:contain}.detailPhotos{display:flex;gap:8px;overflow:auto}.detailPhotos img{width:76px;height:65px;object-fit:cover;cursor:pointer}.detailDescription{white-space:pre-wrap;overflow-wrap:anywhere}.danger{border:1px solid #b42318;color:#b42318;background:var(--panel);padding:8px;border-radius:7px}.zix-edit-btn{color:var(--blue);border:1px solid var(--line);background:var(--panel);padding:8px;border-radius:7px}.zix-edit-aviso{font-size:12px}.zz-rental-fields{background:var(--bg);padding:12px;border-radius:8px}#signupBtn{display:none!important}.zix-photo-previews{display:flex;gap:6px;flex-wrap:wrap}.zix-photo-previews img{max-width:90px;max-height:90px;object-fit:cover}.zixSenhaVisivel{position:relative;display:block}.zixSenhaVisivel input{padding-right:45px!important}
+@media(max-width:1250px){.top{flex-wrap:wrap;gap:8px}.top nav{order:3;width:100%;justify-content:center;gap:15px}.zpMarketplace{grid-template-columns:180px minmax(0,1fr) 210px}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}#zpQuick{grid-template-columns:repeat(11,minmax(0,1fr))}#zpQuick button{font-size:11px}}
+@media(max-width:1000px){.zpMarketplace{grid-template-columns:185px minmax(0,1fr)}#empresas-zixlima{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}.zpEmpresaBrand{margin:0}.zpCompanyContact{margin:0}.zpCompanyLinks{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}#zpQuick{grid-template-columns:repeat(6,minmax(0,1fr))}#zpMenuGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.wrap{width:calc(100% - 24px)}.top{gap:8px;min-height:0}.top nav{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px;gap:16px}.top nav a{font-size:12px}#zpBrand{font-size:21px;gap:5px}#zpBrand small{font-size:14px}#zpBrand img{width:42px;height:44px}.top .actions{gap:4px;flex-wrap:wrap}.top .actions button{font-size:11px;padding:7px;min-height:36px}.top #zixCadastroTopo{font-size:10px;padding:5px;min-height:36px}.hero{background-position:right center}.hero:before{background:linear-gradient(90deg,#071e41ef,#071e41a8)}.zpHeroInner{min-height:170px;padding-block:20px 36px;gap:8px}.zpHeroCopy h1{font-size:27px;letter-spacing:-.6px}.zpHeroCopy p{font-size:13px;margin-bottom:8px}.zpBenefits{display:none}.zpHeroCrest{width:68px}.zpSearch{margin-top:-20px}#searchForm{grid-template-columns:minmax(0,1fr) auto;gap:4px}#searchForm #term{grid-column:1/-1;border-bottom:1px solid var(--line)}#searchForm #city{border:0}#searchForm input{font-size:16px;padding:10px}#searchForm button{padding-inline:17px}.content{padding-top:12px}#zpQuick{display:flex;overflow-x:auto;gap:6px;padding:1px 0 5px;scroll-snap-type:x proximity}#zpQuick button{flex:0 0 83px;min-height:71px;scroll-snap-align:start}#zpMenuGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.zpMarketplace{display:flex;flex-direction:column;gap:12px}.zpMarketplace>*{width:100%}#zpSidebar{padding:10px}#zpSidebarControls{display:grid;grid-template-columns:1fr 1fr;gap:8px}#zpPriceFilters{grid-column:1/-1}.zpField{margin:0}.zpSideHead{margin:0 0 9px}.sectionTitle h2{font-size:18px}.sectionTitle p{display:none}.sectionTitle select{max-width:120px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#empresas-zixlima{display:block}.zpCompanyContact{margin-top:10px}.zz-footer,.two{grid-template-columns:1fr}.modal{padding:22px 15px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* zix-mascote.css */
+/* ZixLima Mascote — isolado do CSS do site, sem interferir no WhatsApp */
+#zixm-root, #zixm-root * { box-sizing:border-box; }
+#zixm-root { --zixm-bottom:94px; position:fixed;z-index:2147482000;right:16px;bottom:var(--zixm-bottom);font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;max-width:calc(100vw - 20px);}
+#zixm-root [hidden]{display:none!important}
+#zixm-root button,#zixm-root textarea{font-family:inherit}
+#zixm-root .zixm-launch{width:77px;height:85px;border:0;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;filter:drop-shadow(0 5px 8px #00172d55)}
+#zixm-root .zixm-launch img{width:70px;height:70px;object-fit:contain;animation:zixmFloat 3s ease-in-out infinite}
+#zixm-root .zixm-launch .zixm-label{margin-top:-2px;color:#eaf8ff;background:linear-gradient(100deg,#082b4d,#1269b4);border:1px solid #58d5ff;border-radius:9px;padding:3px 8px;font-size:10px;font-weight:750;letter-spacing:.02em;white-space:nowrap}
+@keyframes zixmFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion: reduce){#zixm-root .zixm-launch img{animation:none}}
+#zixm-root .zixm-panel{position:absolute;right:0;bottom:92px;width:min(366px,calc(100vw - 24px));height:min(540px,calc(100dvh - var(--zixm-bottom) - 96px));min-height:210px;background:#071727;border:1px solid #3275ad;border-radius:19px;box-shadow:0 14px 42px #0009;display:flex;flex-direction:column;overflow:hidden;color:#ecf7ff}
+#zixm-root .zixm-head{display:flex;align-items:center;gap:11px;padding:11px 13px;background:linear-gradient(110deg,#102b4f,#064982);border-bottom:1px solid #3578a2;flex-shrink:0}
+#zixm-root .zixm-head img{width:40px;height:40px;object-fit:contain}
+#zixm-root .zixm-head strong{font-size:15px;display:block;line-height:1.15}
+#zixm-root .zixm-head small{display:block;font-size:11px;color:#c8e1f9;margin-top:3px}
+#zixm-root .zixm-close{margin-left:auto;border:1px solid #ffffff50;background:#ffffff19;color:white;border-radius:9px;width:35px;height:35px;font-size:25px;cursor:pointer;line-height:1}
+#zixm-root .zixm-messages{flex:1;overflow:auto;padding:12px 10px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+#zixm-root .zixm-msg{max-width:91%;font-size:13px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:15px;border:1px solid #244f77;background:#13314e;align-self:flex-start}
+#zixm-root .zixm-msg.user{background:#145da2;border-color:#2182ca;align-self:flex-end}
+#zixm-root .zixm-msg small{display:block;opacity:.72;font-size:10px;margin-bottom:3px}
+#zixm-root .zixm-quick{display:flex;gap:5px;flex-wrap:wrap;margin:0 10px 8px}
+#zixm-root .zixm-quick button{border:1px solid #275e92;background:#102b47;color:#d8eeff;border-radius:99px;padding:7px 9px;font-size:11px;cursor:pointer}
+#zixm-root .zixm-challenge{min-height:0;margin:0 10px;overflow:hidden}
+#zixm-root .zixm-status{font-size:10px;color:#a7d7fa;min-height:14px;padding:2px 12px}
+#zixm-root .zixm-form{display:flex;align-items:flex-end;gap:6px;padding:7px 8px;border-top:1px solid #24445e;background:#071625}
+#zixm-root textarea{min-width:0;flex:1;min-height:42px;max-height:102px;resize:vertical;border:1px solid #315d83;border-radius:12px;padding:9px 10px;background:#0e263d;color:#f7fbff;font-size:16px;line-height:1.3;outline:none}
+#zixm-root textarea:focus{border-color:#63c9ff}
+#zixm-root .zixm-send{min-width:46px;height:42px;border:0;border-radius:11px;background:#148ef0;color:white;font-size:19px;cursor:pointer}
+#zixm-root .zixm-send:disabled{opacity:.45;cursor:wait}
+#zixm-root .zixm-note{font-size:10px;text-align:center;color:#a8c2d7;background:#071625;padding:2px 7px 7px}
+@media(max-width:600px){#zixm-root{right:12px}#zixm-root .zixm-launch{width:67px;height:75px}#zixm-root .zixm-launch img{width:60px;height:61px}#zixm-root .zixm-panel{bottom:79px;max-width:calc(100vw - 24px);height:min(495px,calc(100dvh - var(--zixm-bottom) - 85px))}}
+/* v2: preenchimento assistido, sem zoom automático. */
+#zixm-root[hidden],#zixm-root .zixm-wizard[hidden],#zixm-root .zixm-messages[hidden],#zixm-root .zixm-quick[hidden],#zixm-root .zixm-form[hidden],#zixm-root .zixm-challenge[hidden],#zixm-root .zixm-status[hidden],#zixm-root #zixm-w-result[hidden]{display:none!important}
+#zixm-root .zixm-wizard{flex:1;overflow-y:auto;min-height:0;padding:12px 13px;overscroll-behavior:contain;font-size:13px}
+#zixm-root .zixm-wizard-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#zixm-root .zixm-wizard-head strong{font-size:14px}
+#zixm-root .zixm-wizard-head button{background:#103e64;color:white;border:1px solid #409ad1;border-radius:9px;font-size:22px;width:34px;height:34px}
+#zixm-root .zixm-wizard p{line-height:1.45;color:#a9d4f0}
+#zixm-root .zixm-wizard label{display:block;font-weight:650;margin:10px 0 7px;font-size:12px;color:#e2f5ff}
+#zixm-root .zixm-wizard input,#zixm-root .zixm-wizard select,#zixm-root .zixm-wizard textarea{display:block;width:100%;margin-top:5px;border:1px solid #346388;border-radius:9px;padding:9px;background:#0d293f;color:white;font-size:16px;line-height:1.4;font-family:inherit;outline:none}
+#zixm-root .zixm-wizard input:focus,#zixm-root .zixm-wizard textarea:focus{border-color:#5ec9fc}
+#zixm-root .zixm-w-primary,#zixm-root .zixm-w-buttons button{background:#127bd0;border:1px solid #4ac5ff;border-radius:10px;color:white;font-size:12px;padding:10px 12px;font-weight:800}
+#zixm-root .zixm-w-primary{width:100%;margin-top:10px}
+#zixm-root #zixm-w-result{border-top:1px solid #2c5874;margin-top:14px;padding-top:10px}
+#zixm-root .zixm-w-buttons{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+#zixm-root #zixm-w-message{display:block;min-height:20px;color:#95daff;line-height:1.4}
+#zixm-root .zixm-disclaimer{font-size:11px}
+@media(max-width:600px){#zixm-root .zixm-panel{height:min(565px,calc(100dvh - var(--zixm-bottom) - 85px))}}
+
+/* ZIXM-SIZING-20261102 — desktop maior, mobile sem legenda cortada */
+@media (min-width:901px) {
+  #zixm-root { right:24px; }
+  #zixm-root .zixm-launch {width:126px;height:143px;}
+  #zixm-root .zixm-launch img {width:115px;height:115px;}
+  #zixm-root .zixm-launch .zixm-label {font-size:12px;padding:5px 9px;max-width:176px;text-align:center;white-space:normal;}
+  #zixm-root .zixm-panel {bottom:154px;}
+  #zzixbrWhats.zz-whats {width:76px!important;height:76px!important;min-width:76px;min-height:76px;display:flex;align-items:center;justify-content:center;border-radius:50%;}
+  #zzixbrWhats.zz-whats svg {width:43px!important;height:43px!important;}
+}
+@media (max-width:900px) {
+  #zixm-root {right:12px;}
+  #zixm-root .zixm-launch .zixm-label {white-space:normal;text-align:center;max-width:min(144px,calc(100vw - 32px));font-size:10px;line-height:1.2;overflow-wrap:anywhere;}
+}
+/* ZIX-AJUSTE-DESKTOP-MOBILE-20261102 */
+/* Desktop real, com mouse: mascote maior; não aumenta no celular em modo desktop. */
+@media (min-width:1000px) and (hover:hover) and (pointer:fine) {
+  #zixm-root .zixm-launch { width:170px; height:186px; }
+  #zixm-root .zixm-launch img { width:150px; height:150px; }
+  #zixm-root .zixm-panel { bottom:196px; }
+}
+/* Celulares, inclusive quando o navegador ativa "site para computador". */
+@media (hover:none) and (pointer:coarse) {
+  #zixm-root .zixm-launch .zixm-label {
+    position:relative; right:0; margin-right:0; margin-left:auto;
+    width:max-content; max-width:min(145px, calc(100vw - 28px));
+    white-space:normal; overflow-wrap:anywhere;
+    text-align:center; line-height:1.2;
+  }
+}
+
+/* ZIXM-DESKTOP-VISUAL-20261102-V3
+ * "Site para computador" no Android usa largura desktop mesmo sem mouse.
+ * Mobile padrao (ate 900px CSS): mantem mascote pequeno.
+ */
+@media (min-width: 901px) {
+  #zixm-root { right: 18px !important; }
+  #zixm-root .zixm-launch {
+    width: 170px !important;
+    height: 186px !important;
+    align-items: center !important;
+    overflow: visible !important;
+  }
+  #zixm-root .zixm-launch img {
+    width: 150px !important;
+    height: 150px !important;
+    flex-shrink: 0 !important;
+  }
+  #zixm-root .zixm-launch .zixm-label {
+    width: 170px !important;
+    max-width: 170px !important;
+    align-self: flex-end !important;
+    margin: 0 !important;
+    padding: 5px 8px !important;
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    text-align: center !important;
+  }
+  #zixm-root .zixm-panel {
+    --zixm-panel-offset: 196px;
+    bottom: var(--zixm-panel-offset) !important;
+    width: 460px;
+    height: min(540px, calc(100dvh - var(--zixm-bottom) - var(--zixm-panel-offset) - 12px));
+    min-height: 0;
+  }
+  #zixm-root .zixm-messages {
+    min-height: 0;
+    padding-block: 8px;
+  }
+  #zixm-root .zixm-msg { max-width: 100%; }
+  #zixm-root .zixm-msg span { font-size: 15px !important; }
+  #zixm-root .zixm-msg small { font-size: 11px !important; }
+  #zixm-root .zixm-quick { flex-shrink: 0; }
+  #zixm-root .zixm-quick button {
+    font-size: 13px !important;
+    min-height: 36px !important;
+    padding: 6px 9px !important;
+  }
+}
+/* Em janelas baixas, a conversa cabe ao lado do mascote. */
+@media (min-width: 901px) and (max-height: 760px) {
+  #zixm-root .zixm-panel {
+    --zixm-panel-offset: calc(12px - var(--zixm-bottom));
+    right: calc(100% + 12px);
+  }
+  #zixm-root .zixm-head { padding-block: 6px; }
+  #zixm-root .zixm-form { padding-block: 4px; }
+}
+/* A legenda nao deve escapar pela direita no mobile padrao. */
+@media (max-width: 900px) {
+  #zixm-root .zixm-launch .zixm-label {
+    align-self: flex-end !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
+    width: max-content !important;
+    max-width: min(140px, calc(100vw - 28px)) !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    text-align: center !important;
+  }
+}
+
+/* ZIXM-ABERTURA-MOBILE-CENTRADO-V4
+ * Robô e convite são um bloco centralizado; a legenda não escapa pela direita.
+ * Mobile padrão: ícone continua com 60 px. Desktop permanece grande.
+ */
+@media (max-width:900px) {
+  #zixm-root {
+    right: 10px !important;
+    width: 148px !important;
+    max-width: calc(100vw - 20px) !important;
+  }
+  #zixm-root .zixm-launch {
+    width: 148px !important;
+    max-width: 100% !important;
+    height: 104px !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    overflow: visible !important;
+  }
+  #zixm-root .zixm-launch img {
+    width: 60px !important;
+    height: 62px !important;
+    flex: none !important;
+    object-fit: contain !important;
+  }
+  #zixm-root .zixm-launch .zixm-label {
+    box-sizing: border-box !important;
+    display: block !important;
+    position: static !important;
+    align-self: center !important;
+    width: 138px !important;
+    max-width: calc(100vw - 30px) !important;
+    margin: 3px 0 0 !important;
+    padding: 5px 7px !important;
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+    text-align: center !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  #zixm-root .zixm-panel {
+    right: 0 !important;
+    bottom: 111px !important;
+    width: min(366px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+}
+/* Quando o celular solicita site para computador, centraliza a legenda
+   dentro dos 170 px do conjunto sem reduzir o robô desktop. */
+@media (min-width:901px) {
+  #zixm-root .zixm-launch {
+    align-items: center !important;
+  }
+  #zixm-root .zixm-launch .zixm-label {
+    position: static !important;
+    align-self: center !important;
+    margin: 3px 0 0 !important;
+    width: 160px !important;
+    max-width: 160px !important;
+    text-align: center !important;
+    white-space: normal !important;
+  }
+}
+
+
+/* ZIXLIMA-CHAT-MOBILE-V5 */
+/* Exibir o chat ABERTO na tela visivel inteira do navegador mobile.
+   Nao modificar as regras desktop existentes nem a imagem do mascote fechado. */
+@media (max-width: 900px) {
+  #zixm-root.zixm-open { z-index: 2147483000 !important; }
+  #zixm-root.zixm-open .zixm-launch { display: none !important; }
+  #zixm-root .zixm-panel:not([hidden]) {
+    position: fixed !important;
+    top: 8px !important;
+    right: 9px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 9px !important;
+    inset: 8px 9px calc(8px + env(safe-area-inset-bottom, 0px)) 9px !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    border-radius: 18px !important;
+    box-shadow: 0 10px 40px #000b !important;
+  }
+  #zixm-root .zixm-head {
+    flex: 0 0 auto !important;
+    min-height: 66px !important;
+    padding: 9px 11px !important;
+    gap: 9px !important;
+  }
+  #zixm-root .zixm-head img {width: 43px !important; height: 43px !important; flex-shrink:0 !important;}
+  #zixm-root .zixm-head strong {font-size: 15px !important;}
+  #zixm-root .zixm-head small {font-size: 11px !important; overflow-wrap:anywhere !important;}
+  #zixm-root .zixm-close {
+    width: 42px !important; height: 42px !important;
+    min-width: 42px !important; flex-shrink: 0 !important;
+  }
+  #zixm-root .zixm-messages {
+    min-height: 0 !important;
+    flex: 1 1 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    padding: 12px 10px 18px !important;
+  }
+  #zixm-root .zixm-msg {font-size: 13px !important; line-height: 1.48 !important;}
+  #zixm-root .zixm-quick {
+    flex: 0 0 auto !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    margin: 0 !important;
+    padding: 8px 10px !important;
+    max-height: min(200px, 29dvh) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    border-top: 1px solid #315775 !important;
+    background: #091d30 !important;
+  }
+  #zixm-root .zixm-quick::before {
+    content: 'Como posso ajudar?' !important;
+    grid-column: 1 / -1 !important;
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+    font-weight: 750 !important;
+    color: #cceaff !important;
+  }
+  #zixm-root .zixm-quick button {
+    min-width: 0 !important;
+    min-height: 38px !important;
+    padding: 8px 6px !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    border-radius: 10px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    text-align: center !important;
+  }
+  #zixm-root .zixm-status {
+    flex: 0 0 auto !important;
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+    padding: 5px 10px !important;
+  }
+  #zixm-root .zixm-form {flex: 0 0 auto !important; gap: 8px !important; padding: 8px 9px !important;}
+  #zixm-root .zixm-form textarea {min-height: 45px !important; font-size: 16px !important;}
+  #zixm-root .zixm-send {min-height: 45px !important; min-width: 48px !important;}
+  #zixm-root .zixm-note {flex: 0 0 auto !important; padding: 5px 6px 8px !important;}
+  #zixm-root .zixm-wizard {min-height: 0 !important; flex: 1 1 0 !important; overflow-y: auto !important;}
+}
+@media (max-width: 900px) and (max-height: 600px) {
+  #zixm-root .zixm-head {min-height: 51px !important; padding: 5px 9px !important;}
+  #zixm-root .zixm-head img {width: 34px !important; height: 34px !important;}
+  #zixm-root .zixm-quick {max-height: 135px !important;}
+  #zixm-root .zixm-quick button {min-height: 34px !important; padding: 5px 6px !important;}
+}
+
+
+/* zix-premium-v4.css */
+/* Home only: compact cards, mascot and brand controls. */
+body.zix-premium-home #zixm-root{right:16px;bottom:72px;--zixm-bottom:72px!important;z-index:1001}
+body.zix-premium-home #zixm-root .zixm-launch{width:48px;height:48px;filter:none;box-shadow:none;background:transparent;border:0}
+body.zix-premium-home #zixm-root .zixm-launch img{width:44px;height:44px;animation:none!important;filter:none}
+body.zix-premium-home #zixm-root .zixm-label{display:none!important}
+body.zix-premium-home #zixm-root .zixm-panel{bottom:56px;max-height:calc(100dvh - 150px);width:min(360px,calc(100vw - 32px));border-radius:12px;box-shadow:0 5px 24px #0003}
+body.zix-premium-home #zzixbrWhats{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;bottom:16px!important;right:16px!important;background:#08783e!important;border:none!important;box-shadow:none!important;filter:none!important;animation:none!important;transform:none!important}
+body.zix-premium-home #zzixbrWhats svg{width:26px!important;height:26px!important;filter:none!important}
+body.zix-premium-home #zzixbrWhats::before,body.zix-premium-home #zzixbrWhats::after{content:none!important;display:none!important}
+#listing .cardbody{display:flex;flex-direction:column}#listing .cardbody h3{order:-2}#listing .cardbody .price{order:-1}#listing .cardbody .status{display:none}#listing .chip{align-self:flex-start;line-height:1.3}#listing .card{box-shadow:0 2px 6px #00152c08}
+body.zix-premium-home .hero{background-image:var(--zp-custom-banner,url('./assets/zixlima-identidade/premium-banner-v3.webp'))}
+body.zix-premium-home .hero:before{background:linear-gradient(90deg,#071e41 0%,#071e41 35%,#071e41d9 48%,transparent 87%)}
+@media(max-width:650px){body.zix-premium-home #zixm-root .zixm-panel{height:min(500px,calc(100dvh - 155px));min-height:180px}body.zix-premium-home .hero:before{background:linear-gradient(90deg,#071e41ee,#071e4180)}}
+
