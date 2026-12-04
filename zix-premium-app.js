@@ -220,9 +220,87 @@ function editListing(x){
 
 // ZIX_IMAGE_ENGINE_2
 
+
+// ZIX_STORAGE_ENGINE_3
+
+const ZIX_R2="https://zixlima-storage-engine.suportezixlima.workers.dev";
+
+async function zixEncodeR2(file){
+
+  const bytes=new Uint8Array(await file.arrayBuffer());
+
+  let raw="";
+
+  for(let i=0;i<bytes.length;i+=8192)
+    raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+
+  return btoa(raw);
+}
+
+async function zixUploadR2(file){
+
+  const {data,error}=await db.auth.getSession();
+
+  if(error || !data.session?.access_token)
+    throw Error("Entre novamente na sua conta.");
+
+  if(file.type!=="image/webp" || file.size>400000)
+    throw Error("Formato de foto incompatível.");
+
+  let thumb=null;
+
+  try{
+
+    const small=await window.ZixImageOptimizer.cached(file,{
+      maxBytes:90000,
+      maxInputBytes:400000,
+      maxDimension:640
+    });
+
+    if(small.size<=90000 &&
+       small.type==="image/webp")
+      thumb=await zixEncodeR2(small);
+
+  }catch{}
+
+  const response=await fetch(ZIX_R2+"/upload",{
+    method:"POST",
+    headers:{
+      "Authorization":"Bearer "+data.session.access_token,
+      "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+      main:await zixEncodeR2(file),
+      thumb
+    })
+  });
+
+  const result=await response.json();
+
+  if(!response.ok || !result.ok || !result.url)
+    throw Error(result.error||"Falha no envio da foto.");
+
+  if(new URL(result.url).origin!==ZIX_R2)
+    throw Error("Resposta de armazenamento inválida.");
+
+  return result.url;
+}
+
+
 function zixThumbnail(url){
   try{
     const u = new URL(url);
+    if(u.origin===ZIX_R2 &&
+       u.pathname.startsWith("/fotos/")){
+      if(u.pathname.endsWith("-zix2.webp"))
+        u.pathname=u.pathname.replace(
+          /-zix2[.]webp$/,
+          "-zix2-thumb.webp"
+        );
+
+      return u.href;
+    }
+
     if(u.origin !== new URL(SUPABASE_URL).origin)
       return url;
 
@@ -507,41 +585,7 @@ $('postForm').onsubmit=async e=>{e.preventDefault();if(!db||!user)return;const f
 const photos=[];for(let i=0;i<optimized.length;i++){
  const file=optimized[i];
  if(zixPhotoInfo)zixPhotoInfo.textContent=`Enviando foto ${i+1} de ${optimized.length} (${window.ZixImageOptimizer.formatSize(file.size)})...`;
- const ext=file.type==='image/webp'?'webp':file.type==='image/png'?'png':'jpg';
-
- const base=`${user.id}/${crypto.randomUUID()}`;
- let path=base+'.'+ext;
-
- // Miniatura adicional para navegacao leve.
- try{
-   const thumb=await window.ZixImageOptimizer.cached(file,{
-     maxBytes:90000,
-     maxInputBytes:400000,
-     maxDimension:640
-   });
-
-   if(thumb.size<=90000 && thumb.type==='image/webp'){
-     const thumbPath=base+'-zix2-thumb.webp';
-
-     const result=await db.storage
-       .from('listing-images')
-       .upload(thumbPath,thumb,{
-         contentType:'image/webp',
-         upsert:false,
-         cacheControl:'2592000'
-       });
-
-     if(!result.error){
-       path=base+'-zix2.webp';
-     }
-   }
- }catch(err){
-   console.warn('Miniatura indisponivel; usando foto normal.');
- }
-
- const {error}=await db.storage.from('listing-images').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'2592000'});
- if(error)throw error;
- photos.push(db.storage.from('listing-images').getPublicUrl(path).data.publicUrl);
+ photos.push(await zixUploadR2(file));
 }const phone=String(f.get('phone')||'').replace(/\D/g,'');if(phone&&(phone.length<10||phone.length>15))throw Error('WhatsApp inválido.');let description=String(f.get('description')||'').trim();const zpValue=selected.sub||'';if(zpValue)description='SUBCATEGORIA: '+zpValue+'\n'+description;if(f.get('category')==='alugueis'){const type=String(f.get('rental_type')||''),period=String(f.get('rental_period')||'');if(!type||!period)throw Error('Informe o tipo e período do aluguel.');description=`TIPO DE ALUGUEL: ${type}\nPERÍODO: ${period}\nQUARTOS: ${f.get('rental_rooms')||'Não informado'}\nCAUÇÃO: ${f.get('rental_deposit')||'A combinar'}\n\n${description}`}const payload={user_id:user.id,title:String(f.get('title')).trim(),description,category:String(f.get('category')),price:Number(f.get('price')),city:String(f.get('city')).trim(),state:String(f.get('state')).trim().toUpperCase(),phone:phone||null,photos,status:'pending'};if(editingId){
   const {error}=await db.rpc('zix_edit_own_listing',{
     p_id:editingId,

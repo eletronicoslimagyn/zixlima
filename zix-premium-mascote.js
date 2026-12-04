@@ -20,7 +20,14 @@ root.innerHTML=`<div class="zixm-panel" id="zixm-panel" hidden role="dialog" ari
   <div class="zixm-wizard-head"><strong>📝 Vamos montar seu anúncio</strong><button id="zixm-wizard-close" type="button" aria-label="Voltar ao chat">×</button></div>
   <p>Preencha o que souber. O Zix organiza as informações para você revisar.</p>
   <form id="zixm-wizard-form">
-   <label>Categoria<select id="zixm-w-cat"><option value="Carros">Carros</option><option value="Motos">Motos</option><option value="Caminhões">Caminhões</option><option value="Peças e acessórios">Peças e acessórios</option><option value="Eletrônicos">Eletrônicos</option><option value="Imóveis">Imóveis</option><option value="Aluguéis">Aluguéis</option><option value="Casa e móveis">Casa e móveis</option><option value="Serviços">Serviços</option><option value="Outros">Outros</option></select></label>
+   <label>Categoria
+<select id="zixm-w-cat" required>
+<option value="">Selecione uma categoria</option>
+</select></label>
+<label>Subcategoria
+<select id="zixm-w-sub" required disabled>
+<option value="">Escolha a categoria primeiro</option>
+</select></label>
    <label>O que você está anunciando?<input id="zixm-w-name" required maxlength="110" placeholder="Ex.: Geladeira Brastemp 375 L"></label>
    <label>Estado ou detalhes principais<input id="zixm-w-details" maxlength="180" placeholder="Ex.: usado, funcionando bem"></label>
    <label>Preço (se desejar)<input id="zixm-w-price" maxlength="45" placeholder="Ex.: R$ 850 ou a combinar"></label>
@@ -54,19 +61,201 @@ function quickAnswer(q){const s=clean(q);for(const rule of (Array.isArray(settin
  return '';
 }
 function openChat(){active=true;panel.hidden=false;root.classList.add('zixm-open');opener.setAttribute('aria-expanded','true');if(apiUrl&&siteKey&&settings.enable_ai!==false)initTurnstile();if(matchMedia('(min-width:901px) and (pointer:fine)').matches)requestAnimationFrame(()=>input.focus({preventScroll:true}));}
-function closeChat(){active=false;panel.hidden=true;root.classList.remove('zixm-open');opener.setAttribute('aria-expanded','false');opener.focus({preventScroll:true});}
+function closeChat(restoreFocus=true){active=false;panel.hidden=true;root.classList.remove('zixm-open');opener.setAttribute('aria-expanded','false');if(restoreFocus!==false)opener.focus({preventScroll:true});}
 opener.addEventListener('click',()=>active?closeChat():openChat());$('zixm-close').addEventListener('click',closeChat);
 root.addEventListener('keydown',e=>{if(e.key==='Escape'&&active){if(!wizard.hidden)closeWizard();else closeChat();}});
-function openWizard(){if(!active)openChat();wizard.hidden=false;messages.hidden=true;$('zixm-quick').hidden=true;$('zixm-form').hidden=true;$('zixm-challenge').hidden=true;status.hidden=true;$('zixm-w-name').focus({preventScroll:true});}
+
+// ZIX_MASCOTE_CASCADE_3
+
+let zixmGroups=[];
+let zixmLoading=null;
+
+const zixmGeneral={
+ "Imóveis":[["imoveis","","Imóveis em geral"]],
+ "Celulares e eletrônicos":[
+   ["eletronicos","","Eletrônicos em geral"]
+ ],
+ "Casa e jardim":[
+   ["casa","","Casa e móveis em geral"]
+ ],
+ "Serviços":[["servicos","","Serviços em geral"]],
+ "Outros produtos":[["outros","","Outros em geral"]]
+};
+
+async function zixmLoadCategories(){
+
+ if(zixmGroups.length)return true;
+
+ if(zixmLoading)return zixmLoading;
+
+ zixmLoading=(async()=>{
+
+  try{
+
+   const {grupos}=await import(
+     new URL("./zix-premium-taxonomia.js",src).href
+   );
+
+   zixmGroups=grupos.map(
+     ([name,base,icon,items])=>({
+       name,
+       items:[
+         ...items.map(([key,sub])=>({
+           key,sub,name:sub
+         })),
+         ...(zixmGeneral[name]||[]).map(
+           ([key,sub,name])=>({key,sub,name})
+         )
+       ]
+     })
+   );
+
+   const category=$("zixm-w-cat");
+
+   category.replaceChildren(
+     new Option("Selecione uma categoria","")
+   );
+
+   for(const g of zixmGroups){
+     category.add(new Option(g.name,g.name));
+   }
+
+   return true;
+
+  }catch{
+
+   $("zixm-w-cat").replaceChildren(
+     new Option("Categorias indisponíveis","")
+   );
+
+   $("zixm-w-sub").disabled=true;
+
+   return false;
+
+  }finally{
+   zixmLoading=null;
+  }
+
+ })();
+
+ return zixmLoading;
+}
+
+function zixmPopulateSub(){
+
+ const group=zixmGroups.find(
+   g=>g.name===$("zixm-w-cat").value
+ );
+
+ const select=$("zixm-w-sub");
+
+ select.replaceChildren(new Option(
+   group
+    ?"Selecione uma subcategoria"
+    :"Escolha a categoria primeiro",
+   ""
+ ));
+
+ if(group){
+   for(const item of group.items){
+     select.add(new Option(
+       item.name,
+       JSON.stringify([item.key,item.sub])
+     ));
+   }
+ }
+
+ select.disabled=!group;
+
+ $("zixm-w-result").hidden=true;
+}
+
+$("zixm-w-cat").addEventListener(
+ "change",zixmPopulateSub
+);
+
+$("zixm-w-sub").addEventListener(
+ "change",()=>{
+   $("zixm-w-result").hidden=true;
+ }
+);
+
+
+function openWizard(){void zixmLoadCategories();if(!active)openChat();wizard.hidden=false;messages.hidden=true;$('zixm-quick').hidden=true;$('zixm-form').hidden=true;$('zixm-challenge').hidden=true;status.hidden=true;if(matchMedia('(hover:hover) and (pointer:fine)').matches)$('zixm-w-name').focus({preventScroll:true});}
 function closeWizard(){wizard.hidden=true;messages.hidden=false;$('zixm-quick').hidden=false;$('zixm-form').hidden=false;$('zixm-challenge').hidden=false;status.hidden=false;}
 $('zixm-wizard-close').addEventListener('click',closeWizard);
-function createDraft(){const type=$('zixm-w-cat').value,name=limit($('zixm-w-name').value,110),details=limit($('zixm-w-details').value,180),price=limit($('zixm-w-price').value,45),city=limit($('zixm-w-city').value,85);
+function createDraft(){const type=$('zixm-w-cat').value+
+    ' · '+($('zixm-w-sub').selectedOptions[0]?.textContent||''),name=limit($('zixm-w-name').value,110),details=limit($('zixm-w-details').value,180),price=limit($('zixm-w-price').value,45),city=limit($('zixm-w-city').value,85);
  if(!name){$('zixm-w-name').focus();return;}
  const title=name.slice(0,95);const desc=[type+': '+name+'.',details?'Detalhes informados: '+details+'.':'',price?'Preço informado: '+price+'.':'',city?'Localização informada: '+city+'.':'','Entre em contato pelo anúncio para combinar detalhes.'].filter(Boolean).join('\n');
  $('zixm-result-title').value=title;$('zixm-result-description').value=desc;$('zixm-w-result').hidden=false;$('zixm-w-message').textContent='Texto preparado. Revise antes de usar.';}
 $('zixm-wizard-form').addEventListener('submit',e=>{e.preventDefault();createDraft()});
 $('zixm-copy').addEventListener('click',async()=>{const content='Título: '+$('zixm-result-title').value+'\n\nDescrição:\n'+$('zixm-result-description').value;try{await navigator.clipboard.writeText(content);$('zixm-w-message').textContent='✅ Texto copiado.';}catch{$('zixm-w-message').textContent='Não foi possível copiar automaticamente. Selecione e copie os campos.';}});
-function fillRealFields(){const dlg=$('postDialog');if(!dlg?.open){$('postBtn')?.click();if(!dlg?.open){$('zixm-w-message').textContent='Entre na sua conta e volte para preencher o anúncio.';return;}}const category=$('postCategory');const chosen=$('zixm-w-cat').value;if(category){const opt=[...category.options].find(o=>o.textContent===chosen);if(opt){category.value=opt.value;category.dispatchEvent(new Event('change',{bubbles:true}));}}const mappings={title:'#postForm [name=title]',description:'#postForm [name=description]',price:'#postForm [name=price]',city:'#postForm [name=city]',...Object.fromEntries(Object.entries(settings.field_selectors||{}).filter(([k,v])=>typeof v==='string'&&v.trim()))},values={title:$('zixm-result-title').value,description:$('zixm-result-description').value,price:limit($('zixm-w-price').value,45),city:limit($('zixm-w-city').value,85)};let count=0;
+
+function fillRealFields(){
+
+ const dlg=document.getElementById("postDialog");
+
+ if(!dlg){
+   $("zixm-w-message").textContent=
+     "Abra a página de classificados para preencher o anúncio.";
+   return;
+ }
+
+ const chosen=$("zixm-w-cat").value;
+ const sub=$("zixm-w-sub").value;
+
+ if(!chosen||!sub){
+   $("zixm-w-message").textContent=
+     "Escolha a categoria e a subcategoria.";
+   return;
+ }
+
+ if(!dlg.open){
+
+   document.getElementById("postBtn")?.click();
+
+   if(!dlg.open){
+     $("zixm-w-message").textContent=
+       "Entre na sua conta e volte para preencher o anúncio.";
+     return;
+   }
+ }
+
+ const category=document.getElementById("zpPostGroup");
+ const subcategory=document.getElementById("zpPostSub");
+
+ if(!category||!subcategory){
+   $("zixm-w-message").textContent=
+     "Formulário indisponível. Use Copiar texto.";
+   return;
+ }
+
+ category.value=chosen;
+
+ if(category.value!==chosen){
+   $("zixm-w-message").textContent=
+     "Categoria incompatível.";
+   return;
+ }
+
+ category.dispatchEvent(
+   new Event("change",{bubbles:true})
+ );
+
+ subcategory.value=sub;
+
+ if(subcategory.value!==sub){
+   $("zixm-w-message").textContent=
+     "Subcategoria incompatível.";
+   return;
+ }
+
+ subcategory.dispatchEvent(
+   new Event("change",{bubbles:true})
+ );
+
+ const mappings={title:'#postForm [name=title]',description:'#postForm [name=description]',price:'#postForm [name=price]',city:'#postForm [name=city]',...Object.fromEntries(Object.entries(settings.field_selectors||{}).filter(([k,v])=>typeof v==='string'&&v.trim()))},values={title:$('zixm-result-title').value,description:$('zixm-result-description').value,price:limit($('zixm-w-price').value,45),city:limit($('zixm-w-city').value,85)};let count=0;
  for(const [key,value] of Object.entries(values)){
    const selector=typeof mappings[key]==='string'?mappings[key].trim():'';if(!selector||!value)continue;
    let el;try{el=document.querySelector(selector);}catch{continue;}
@@ -77,6 +266,8 @@ function fillRealFields(){const dlg=$('postDialog');if(!dlg?.open){$('postBtn')?
    descriptor.set.call(el,value);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));count++;
  }
  $('zixm-w-message').textContent=count?'✅ '+count+' campo(s) preenchido(s). Revise tudo antes de enviar.':'Não identifiquei os campos vinculados ao formulário. Use Copiar texto ou configure os seletores no Admin.';
+
+ if(count>0){closeChat(false);}
 }
 $('zixm-fill').addEventListener('click',fillRealFields);
 function initTurnstile(){if(captchaStarted)return;captchaStarted=true;status.textContent='Preparando verificação de segurança...';const mount=()=>{if(!window.turnstile){status.textContent='Verificação indisponível';return;}widgetId=window.turnstile.render($('zixm-challenge'),{sitekey:siteKey,theme:'dark',size:'flexible',callback:t=>{token=t;status.textContent='Pronto para conversar com a IA.'},'expired-callback':()=>{token='';status.textContent='Refaça a verificação.'},'error-callback':()=>{token='';status.textContent='Falha na verificação.'}});};if(window.turnstile)return mount();const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.defer=true;s.onload=mount;s.onerror=()=>{status.textContent='Verificação indisponível. Respostas rápidas ativas.';};document.head.append(s);}
