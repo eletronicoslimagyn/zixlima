@@ -95,7 +95,7 @@ function showDetail(x){
   if(urls.length){
     const img=el('img','detailPhoto');img.src=urls[0];img.alt='Foto do anúncio';r.append(img);
     const strip=el('div','detailPhotos');
-    urls.forEach(url=>{const t=el('img');t.src=url;t.alt='Ver foto';t.onclick=()=>img.src=url;strip.append(t)});
+    urls.forEach(url=>{const t=el('img');t.alt='Ver foto';zixLoadThumbnail(t,url);t.onclick=()=>img.src=url;strip.append(t)});
     r.append(strip);
   }
   r.append(el('h2','price',priceText(x)),el('p','muted',`${x.city} - ${x.state} · ${label[x.category]||'Outros'}`),el('p','detailDescription',x.description));
@@ -217,10 +217,51 @@ function editListing(x){
   dialog('postDialog');
 }
 
+
+// ZIX_IMAGE_ENGINE_2
+
+function zixThumbnail(url){
+  try{
+    const u = new URL(url);
+    if(u.origin !== new URL(SUPABASE_URL).origin)
+      return url;
+
+    if(!u.pathname.startsWith(
+      '/storage/v1/object/public/listing-images/'
+    )) return url;
+
+    if(!u.pathname.endsWith('-zix2.webp'))
+      return url;
+
+    u.pathname = u.pathname.replace(
+      /-zix2[.]webp$/, '-zix2-thumb.webp'
+    );
+
+    return u.href;
+  }catch{
+    return url;
+  }
+}
+
+function zixLoadThumbnail(img,original){
+  const mini = zixThumbnail(original);
+
+  img.loading = 'lazy';
+  img.decoding = 'async';
+
+  if(mini !== original){
+    img.addEventListener('error',()=>{
+      img.src = original;
+    },{once:true});
+  }
+
+  img.src = mini;
+}
+
 function card(x,isMine=false){
   const c=el('article','card');
   const url=safe(x.photos?.[0]);
-  if(url){const img=el('img','cover');img.src=url;img.alt='Foto do anúncio';img.loading='lazy';c.append(img)}
+  if(url){const img=el('img','cover');img.alt='Foto do anúncio';zixLoadThumbnail(img,url);c.append(img)}
   else c.append(el('div','placeholder',icon[x.category]||'📦'));
   const body=el('div','cardbody');
   body.append(el('p','status','Código: '+(x.zix_code||x.id)),el('div','price',priceText(x)),el('h3','',x.title),el('p','muted',`${x.city} - ${x.state}`),el('span','chip',zpAdCategory(x)));
@@ -288,6 +329,7 @@ function zpSelect(base,sub='',name='Todos os anúncios',btn=null,group=''){
  $('searchForm').requestSubmit();
 }
 const zpButton=(name,icon,fn)=>{const b=el('button','');b.type='button';if(icon){const i=el('span','',icon);i.setAttribute('aria-hidden','true');b.append(i);}b.append(document.createTextNode(name));b.onclick=fn;return b;};
+zpQuick.replaceChildren();
 const zpReset=zpButton('Todos','▦',()=>zpSelect(''));zpQuick.append(zpReset);
 for(const [name,base,icon,items] of grupos){
  const sec=el('section');sec.append(el('h3','',name));
@@ -299,6 +341,7 @@ for(const [name,base,icon] of grupos.filter(g=>['Veículos','Imóveis','Celulare
  const b=zpButton(name,icon,()=>{zpMenu.hidden=false;$('zpAll').setAttribute('aria-expanded','true');const heading=[...zpGrid.querySelectorAll('h3')].find(x=>x.textContent===name);heading?.scrollIntoView({block:'nearest'});});zpQuick.append(b);
 }
 const zpAll=zpButton('Todas as categorias','▦',()=>{zpMenu.hidden=!zpMenu.hidden;zpAll.setAttribute('aria-expanded',String(!zpMenu.hidden));});zpAll.id='zpAll';zpAll.setAttribute('aria-expanded','false');zpAll.setAttribute('aria-controls','zpMenu');zpQuick.append(zpAll);
+zpQuick.removeAttribute('aria-busy');
 zpRoot.addEventListener('keydown',e=>{if(e.key==='Escape'&&!zpMenu.hidden){zpMenu.hidden=true;zpAll.setAttribute('aria-expanded','false');zpAll.focus();}});
 const zpPostBase=$('postCategory');
 const zpOldCategoryLabel=zpPostBase.closest('label');
@@ -336,16 +379,15 @@ $('postForm').addEventListener('reset',()=>queueMicrotask(()=>{if(!editingId)zpR
 zpPostGroup.value='';zpPopulatePost('');zpPostBase.value='';
 
 // Filtros recolhidos por padrão, sem duplicar a busca de cidade.
-const zpFilters=el('details');zpFilters.id='zpPriceFilters';
-zpFilters.innerHTML='<summary>Filtros de preço</summary><div><label>Preço mínimo (R$)<input type="number" min="0" step="0.01" id="zpMinPrice" placeholder="0"></label><label>Preço máximo (R$)<input type="number" min="0" step="0.01" id="zpMaxPrice" placeholder="Sem limite"></label><button type="button" id="zpApplyPrice">Aplicar</button><button type="button" id="zpClearPrice">Limpar</button></div><p id="zpPriceError" role="status"></p>';
-$('zpSidebarControls').append(zpFilters);
+
+const zpFilters=$('zpPriceFilters');
 const zpMin=$('zpMinPrice'),zpMax=$('zpMaxPrice');
-const zpCity=el('input');zpCity.id='zpFilterCity';zpCity.placeholder='Todas as cidades';zpCity.setAttribute('aria-label','Filtrar por cidade');zpCity.value=$('city').value;
-const zpCityLabel=el('label','zpField','Localização');zpCityLabel.append(zpCity);
-const zpCatSelect=el('select');zpCatSelect.id='zpFilterCategory';zpCatSelect.setAttribute('aria-label','Categoria');
-const zpSideSub=el('select');zpSideSub.id='zpFilterSubcategory';zpSideSub.setAttribute('aria-label','Subcategoria');
-const zpSideSubLabel=el('label','zpField','Subcategoria');zpSideSubLabel.append(zpSideSub);
-const zpCatLabel=el('label','zpField','Categoria');zpCatLabel.append(zpCatSelect);
+const zpCity=$('zpFilterCity');
+zpCity.value=$('city').value;
+const zpCatSelect=$('zpFilterCategory');
+const zpSideSub=$('zpFilterSubcategory');
+const zpSideSubLabel=$('zpSubStatic');
+zpCatSelect.replaceChildren();
 zpCatSelect.add(new Option('Todas as categorias',''));for(const g of zpGroups)zpCatSelect.add(new Option(g.name,g.name));
 function zpPopulateSide(name){
  const g=zpGroupByName(name);zpSideSub.replaceChildren(new Option(g?'Todas desta categoria':'Escolha a categoria primeiro',''));
@@ -356,7 +398,7 @@ function zpSyncSidebar(key,sub,group,name){
  const g=zpGroupByName(group)||zpFindGroup(key,sub);zpCatSelect.value=g?.name||'';zpPopulateSide(zpCatSelect.value);
  if(g&&key){const i=g.items.find(i=>i.key===key&&i.sub===name&&zpSearchSub(i)===sub)||g.items.find(i=>i.key===key&&zpSearchSub(i)===sub);if(i)zpSideSub.value=zpPair(i.key,i.sub);}
 }
-$('zpSidebarControls').prepend(zpCityLabel,zpCatLabel,zpSideSubLabel);zpPopulateSide('');
+zpPopulateSide('');
 zpCity.addEventListener('input',()=>{$('city').value=zpCity.value});$('city').addEventListener('input',()=>{zpCity.value=$('city').value});
 zpCatSelect.onchange=()=>{
  const name=zpCatSelect.value;zpPopulateSide(name);cat='';zpSub='';zpGroup=name;
@@ -461,8 +503,38 @@ const photos=[];for(let i=0;i<optimized.length;i++){
  const file=optimized[i];
  if(zixPhotoInfo)zixPhotoInfo.textContent=`Enviando foto ${i+1} de ${optimized.length} (${window.ZixImageOptimizer.formatSize(file.size)})...`;
  const ext=file.type==='image/webp'?'webp':file.type==='image/png'?'png':'jpg';
- const path=`${user.id}/${crypto.randomUUID()}.${ext}`;
- const {error}=await db.storage.from('listing-images').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'86400'});
+
+ const base=`${user.id}/${crypto.randomUUID()}`;
+ let path=base+'.'+ext;
+
+ // Miniatura adicional para navegacao leve.
+ try{
+   const thumb=await window.ZixImageOptimizer.cached(file,{
+     maxBytes:90000,
+     maxInputBytes:400000,
+     maxDimension:640
+   });
+
+   if(thumb.size<=90000 && thumb.type==='image/webp'){
+     const thumbPath=base+'-zix2-thumb.webp';
+
+     const result=await db.storage
+       .from('listing-images')
+       .upload(thumbPath,thumb,{
+         contentType:'image/webp',
+         upsert:false,
+         cacheControl:'2592000'
+       });
+
+     if(!result.error){
+       path=base+'-zix2.webp';
+     }
+   }
+ }catch(err){
+   console.warn('Miniatura indisponivel; usando foto normal.');
+ }
+
+ const {error}=await db.storage.from('listing-images').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'2592000'});
  if(error)throw error;
  photos.push(db.storage.from('listing-images').getPublicUrl(path).data.publicUrl);
 }const phone=String(f.get('phone')||'').replace(/\D/g,'');if(phone&&(phone.length<10||phone.length>15))throw Error('WhatsApp inválido.');let description=String(f.get('description')||'').trim();const zpValue=selected.sub||'';if(zpValue)description='SUBCATEGORIA: '+zpValue+'\n'+description;if(f.get('category')==='alugueis'){const type=String(f.get('rental_type')||''),period=String(f.get('rental_period')||'');if(!type||!period)throw Error('Informe o tipo e período do aluguel.');description=`TIPO DE ALUGUEL: ${type}\nPERÍODO: ${period}\nQUARTOS: ${f.get('rental_rooms')||'Não informado'}\nCAUÇÃO: ${f.get('rental_deposit')||'A combinar'}\n\n${description}`}const payload={user_id:user.id,title:String(f.get('title')).trim(),description,category:String(f.get('category')),price:Number(f.get('price')),city:String(f.get('city')).trim(),state:String(f.get('state')).trim().toUpperCase(),phone:phone||null,photos,status:'pending'};if(editingId){
