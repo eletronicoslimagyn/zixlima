@@ -338,6 +338,7 @@ function zixLoadThumbnail(img,original){
 
 function card(x,isMine=false){
   const c=el('article','card');
+  if(x.category==='eletronicos' && /^SUBCATEGORIA:\s*Celulares e smartphones\b/im.test(x.description||''))c.classList.add('zix-phone-photo-pro');
   const url=safe(x.photos?.[0]);
   if(url){const img=el('img','cover');img.alt='Foto do anúncio';zixLoadThumbnail(img,url);c.append(img)}
   else c.append(el('div','placeholder',icon[x.category]||'📦'));
