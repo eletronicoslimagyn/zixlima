@@ -8,7 +8,7 @@ const mobileAsset=new URL(
 ).href;
 const mobileSrcset=document.body.classList.contains(
     'zix-premium-home'
-)?` srcset="${mobileAsset} 256w, ${asset} 351w" sizes="(max-width:650px) 80px, 351px"`:'';
+)?` srcset="${mobileAsset} 256w, ${asset} 351w" sizes="(max-width:650px) 80px, 150px"`:'';
 
 const fallback={enabled:true,enable_ai:true,show_guidance:true,greeting:'Olá! 👋 Sou o Zix. Posso ajudar com anúncios, cadastro e dúvidas sobre o ZixLima.',bubble_text:'Dúvidas? Fale com o Zix',nudge_text:'Quer ajuda para preencher seu anúncio? Posso orientar você!',quick_actions:[{label:'Criar anúncio',question:'Quero ajuda para preencher um anúncio',kind:'wizard'},{label:'Planos',question:'Como funcionam os planos?',kind:'question'},{label:'Atendimento',question:'Como falar com um atendente?',kind:'question'}],rules:[{title:'Como anunciar',keywords:'anunciar,anúncio,publicar',answer:'Clique em Anunciar, faça login ou cadastro e preencha categoria, título, preço, descrição e fotos. Revise antes de publicar.',active:true},{title:'Planos',keywords:'plano,preço,grátis,básico,profissional',answer:'Confira os planos e valores atualizados na área de publicação de anúncios.',active:true},{title:'Atendimento',keywords:'whatsapp,atendente,humano,suporte',answer:'O botão do WhatsApp fica logo abaixo do mascote, na lateral direita da página.',active:true},{title:'Segurança',keywords:'golpe,fraude,senha,segurança',answer:'Não compartilhe senhas, códigos ou dados bancários. Verifique o anunciante antes de negociar.',active:true}],field_selectors:{title:'',price:'',description:'',city:''}};
 let settings={...fallback},active=false,busy=false,token='',widgetId=null,turnHistory=[],captchaStarted=false;
