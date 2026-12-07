@@ -1,4 +1,4 @@
-import {grupos} from './zix-premium-taxonomia.js';
+import {grupos} from './zix-premium-taxonomia.js?v=marcas1';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './config.js';
 const $=id=>document.getElementById(id);
 const cats=[['carros','🚗','Carros'],['motos','🏍️','Motos'],['caminhoes','🚚','Caminhões'],['pecas','🔧','Peças e acessórios'],['eletronicos','📱','Eletrônicos'],['imoveis','🏠','Imóveis'],['alugueis','🏘️','Aluguéis'],['casa','🛋️','Casa e móveis'],['servicos','🧰','Serviços'],['outros','📦','Outros']];
@@ -359,7 +359,11 @@ function card(x,isMine=false){
   c.append(body);c.onclick=()=>showDetail(x);return c;
 }
 
-async function load(append=false){const area=$('listing');if(!append){page=0;area.replaceChildren()}if(!db){msg('Conexão com Supabase indisponível. Verifique a internet e o arquivo config.js.');area.append(el('div','empty','Não foi possível carregar os anúncios.'));return}try{let q=db.from('listings').select('*').eq('status','approved').or('zix_expires_at.is.null,zix_expires_at.gt.'+new Date().toISOString());const term=$('term').value.trim().replace(/[%_,()]/g,''),city=$('city').value.trim().replace(/[%_,()]/g,'');if(term)q=q.ilike('title',`%${term}%`);if(city)q=q.ilike('city',`%${city}%`);if(cat)q=q.eq('category',cat);else if(zpGroup){const clause=zpGroupClause(zpGroup);if(clause)q=q.or(clause);}if(zpMin.value!==''&&Number.isFinite(Number(zpMin.value)))q=q.gte('price',Number(zpMin.value));if(zpMax.value!==''&&Number.isFinite(Number(zpMax.value)))q=q.lte('price',Number(zpMax.value));if(zpSub){const sf=zpSub.replace(/[%_,().]/g,'');const terms=zpTerms(zpSub);const legacy=terms.map(v=>'title.ilike.%'+v+'%').join(',');q=q.or('description.ilike.%SUBCATEGORIA: '+sf+'%'+(legacy?',and(description.not.ilike.%SUBCATEGORIA:%,or('+legacy+'))':''));}if(cat==='alugueis'&&$('rentalKindFilter')?.value)q=q.ilike('description','TIPO DE ALUGUEL: '+$('rentalKindFilter').value+'%');const sort=$('sort').value;q=q.order(sort==='new'?'created_at':'price',{ascending:sort==='low'}).range(page*PAGE,page*PAGE+PAGE);const {data,error}=await q;if(error)throw error;msg('');more=data.length>PAGE;data.slice(0,PAGE).filter((x,i,arr)=>arr.findIndex(y=>y.id===x.id)===i).forEach(x=>area.append(card(x)));if(!area.children.length)area.append(el('div','empty','Nenhum anúncio aprovado encontrado.'));$('moreBtn').hidden=!more}catch(e){msg('Erro ao carregar anúncios: '+e.message);$('moreBtn').hidden=true}}
+async function load(append=false){const area=$('listing');if(!append){page=0;area.replaceChildren()}if(!db){msg('Conexão com Supabase indisponível. Verifique a internet e o arquivo config.js.');area.append(el('div','empty','Não foi possível carregar os anúncios.'));return}try{let q=db.from('listings').select('*').eq('status','approved').or('zix_expires_at.is.null,zix_expires_at.gt.'+new Date().toISOString());const term=$('term').value.trim().replace(/[%_,()]/g,''),city=$('city').value.trim().replace(/[%_,()]/g,'');if(term)q=q.ilike('title',`%${term}%`);if(city)q=q.ilike('city',`%${city}%`);if(cat)q=q.eq('category',cat);else if(zpGroup){const clause=zpGroupClause(zpGroup);if(clause)q=q.or(clause);}if(zpMin.value!==''&&Number.isFinite(Number(zpMin.value)))q=q.gte('price',Number(zpMin.value));if(zpMax.value!==''&&Number.isFinite(Number(zpMax.value)))q=q.lte('price',Number(zpMax.value));
+if(zpSub){
+    q=q.or(zpSubClause(zpSub).slice(3,-1));
+}
+if(cat==='alugueis'&&$('rentalKindFilter')?.value)q=q.ilike('description','TIPO DE ALUGUEL: '+$('rentalKindFilter').value+'%');const sort=$('sort').value;q=q.order(sort==='new'?'created_at':'price',{ascending:sort==='low'}).range(page*PAGE,page*PAGE+PAGE);const {data,error}=await q;if(error)throw error;msg('');more=data.length>PAGE;data.slice(0,PAGE).filter((x,i,arr)=>arr.findIndex(y=>y.id===x.id)===i).forEach(x=>area.append(card(x)));if(!area.children.length)area.append(el('div','empty','Nenhum anúncio aprovado encontrado.'));$('moreBtn').hidden=!more}catch(e){msg('Erro ao carregar anúncios: '+e.message);$('moreBtn').hidden=true}}
 async function mine(){const area=$('myListing');area.replaceChildren();$('mineHint').textContent=user?'Seus anúncios e seus respectivos status.':'Entre na sua conta para gerenciar seus anúncios.';if(!user||!db)return;const {data,error}=await db.from('listings').select('*').eq('user_id',user.id).order('created_at',{ascending:false});if(error){$('mineHint').textContent=error.message;return}(data||[]).forEach(x=>area.append(card(x,true)))}
 function authUI(){ $('loginBtn').textContent=user?'Sair':'Entrar';mine() }
 $('categories').replaceChildren(...cats.map(([key,emoji,name])=>{const b=el('button','category');b.type='button';b.append(el('b','',emoji),document.createTextNode(name));b.onclick=()=>{zpSub='';zpGroup='';cat=cat===key?'':key;document.querySelectorAll('.category').forEach(n=>n.classList.remove('active'));if(cat)b.classList.add('active');$('rentalFilter').hidden=cat!=='alugueis';$('rentalKindFilter').value='';load();$('anuncios').scrollIntoView({behavior:'smooth'})};return b}));
@@ -383,12 +387,38 @@ function zpFindGroup(key,sub,preferred=''){
  const match=g=>g?.items.some(i=>i.key===key&&(i.sub===sub||zpSearchSub(i)===sub));
  return (match(zpGroupByName(preferred))?zpGroupByName(preferred):zpGroups.find(match))||null;
 }
-function zpSubClause(sub){
+function zpSubClauseOriginal(sub){
  const sf=sub.replace(/[%_,().]/g,'');
  const terms=zpTerms(sub);
  const legacy=terms.map(v=>'title.ilike.%'+v+'%').join(',');
  return 'or(description.ilike.%SUBCATEGORIA: '+sf+'%'+(legacy?',and(description.not.ilike.%SUBCATEGORIA:%,or('+legacy+'))':'')+')';
 }
+
+// ZIX_MARCAS_SIMPLES
+const zixMarcas = {"Samsung": ["Samsung", "Galaxy"], "iPhone": ["iPhone"], "Xiaomi": ["Xiaomi"], "Redmi": ["Redmi"], "POCO": ["Poco"], "Motorola": ["Motorola", "Moto"], "Realme": ["Realme"], "Honor": ["Honor"], "Oukitel": ["Oukitel"], "Hotwav": ["Hotwav"], "Itel": ["Itel"], "Tecno": ["Tecno"], "Positivo": ["Positivo"]};
+
+function zpSubClause(sub){
+    if(Object.hasOwn(zixMarcas,sub)){
+        const termos = zixMarcas[sub].map(
+            v=>'title.ilike.%'+v+'%'
+        ).join(',');
+
+        return 'or(description.ilike.%SUBCATEGORIA: '+sub+
+        '%,and(or(description.ilike.%SUBCATEGORIA: Celulares e smartphones%,description.not.ilike.%SUBCATEGORIA:%),or('+termos+')))';
+    }
+
+    if(sub==='Celulares e smartphones'){
+        const geral=zpSubClauseOriginal(sub).slice(3,-1);
+        const marcas=Object.keys(zixMarcas).map(
+            v=>'description.ilike.%SUBCATEGORIA: '+v+'%'
+        ).join(',');
+
+        return 'or('+geral+','+marcas+')';
+    }
+
+    return zpSubClauseOriginal(sub);
+}
+
 function zpGroupClause(name){
  const g=zpGroupByName(name);if(!g)return '';
  const broad=new Set(g.items.filter(i=>!zpSearchSub(i)).map(i=>i.key));
