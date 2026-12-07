@@ -901,6 +901,10 @@ Baixar código completo ZIP
 <h3>Conceder créditos após confirmar Pix</h3><label>ID do usuário (UUID)<input id="zixClienteId" placeholder="UUID do usuário"></label><label>Plano<select id="zixConcederPlano"><option value="boasvindas">Boas-vindas — 1 anúncio, 7 dias</option><option value="avulso">Avulso — 1 anúncio, 7 dias</option><option value="iniciante">Iniciante — 5 anúncios, 30 dias</option><option value="negocio">Negócio — 15 anúncios, 30 dias</option><option value="profissional">Profissional — 40 anúncios, 30 dias</option></select></label><button id="zixConceder" class="ok">Confirmar e conceder créditos</button><p id="zixCreditoMsg" role="status"></p><h3>Controle individual de vencimento</h3><label>ID do anúncio<input id="zixAnuncioId" placeholder="UUID do anúncio"></label><label>Ação<select id="zixAcao"><option value="extend">Adicionar dias</option><option value="pause">Pausar</option><option value="resume">Retomar</option><option value="renew">Renovar prazo</option><option value="block">Bloquear</option><option value="release">Liberar</option></select></label><label>Dias<input id="zixDias" type="number" min="1" max="365" value="30"></label><label>Motivo<input id="zixMotivo" maxlength="200" placeholder="Motivo da alteração"></label><button id="zixAplicarPrazo">Aplicar alteração</button><p id="zixPrazoMsg" role="status"></p></div>
 <div class="card">
 <h2>Moderação de anúncios</h2>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0">
+ <button id="zixAprovarTodos" type="button" class="ok" disabled>✅ Aprovar todos os anúncios pendentes</button>
+ <span id="zixAprovarTodosMsg" role="status" aria-live="polite"></span>
+</div>
 <section id="zixHistorico" class="zix-history" aria-labelledby="zixHistoryTitle">
 <h3 id="zixHistoryTitle">📚 Histórico de anúncios por número</h3>
 <p>Selecione uma ou várias categorias existentes. Ordenação padrão: menor número para o maior.</p>
@@ -973,12 +977,15 @@ $('sair').onclick=async()=>{
  location.reload();
 };
 
+let zixAprovacaoEmLote=false;
 async function carregar(){
  if(!usuario)return;
+ const lote=$('zixAprovarTodos');
+ lote.disabled=true;
  const area=$('anuncios');
  area.replaceChildren();
- const {data,error}=await db.from('listings')
- .select('id,zix_code,title,city,state,status,price')
+ const {data,error,count}=await db.from('listings')
+ .select('id,zix_code,title,city,state,status,price',{count:'exact'})
  .eq('status','pending')
  .order('created_at',{ascending:false})
  .limit(100);
@@ -986,6 +993,9 @@ async function carregar(){
   area.textContent=error.message;
   return;
  }
+ const total=count??data?.length??0;
+ lote.textContent='✅ Aprovar todos os anúncios pendentes ('+total+')';
+ lote.disabled=zixAprovacaoEmLote||total===0;
  if(!data?.length){
   area.textContent='Nenhum anúncio aguardando aprovação.';
   return;
@@ -1023,6 +1033,54 @@ async function carregar(){
   area.append(div);
  }
 }
+$('zixAprovarTodos').onclick=async()=>{
+ if(!usuario||!db||zixAprovacaoEmLote)return;
+ zixAprovacaoEmLote=true;
+ const botao=$('zixAprovarTodos'), aviso=$('zixAprovarTodosMsg');
+ const atualizar=$('atualizar');
+ botao.disabled=true;atualizar.disabled=true;
+ const controles=[...$('anuncios').querySelectorAll('button')];
+ controles.forEach(b=>b.disabled=true);
+ let ids=[],aprovados=0,confirmado=false;
+ try{
+  aviso.textContent='Conferindo permissões e anúncios pendentes...';
+  const {data:{user},error:authError}=await db.auth.getUser();
+  if(authError||!user||user.id!==usuario.id)throw new Error('Sessão administrativa inválida. Entre novamente.');
+  const {data:admin,error:adminError}=await db.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
+  if(adminError||!admin)throw new Error('Conta sem permissão administrativa.');
+  let cursor=null;
+  for(;;){
+   let q=db.from('listings').select('id').eq('status','pending').order('id',{ascending:true}).limit(100);
+   if(cursor!==null)q=q.gt('id',cursor);
+   const {data,error}=await q;
+   if(error)throw error;
+   if(!data?.length)break;
+   const ultimo=data[data.length-1].id;
+   if(ultimo===cursor)throw new Error('Falha na paginação.');
+   ids.push(...data.map(x=>x.id));
+   cursor=ultimo;
+  }
+  ids=[...new Set(ids)];
+  if(!ids.length){aviso.textContent='Nenhum anúncio pendente.';return;}
+  if(!confirm('Aprovar '+ids.length+' anúncios pendentes de todos os usuários? Eles serão liberados para publicação.')){aviso.textContent='Aprovação cancelada.';return;}
+  confirmado=true;
+  for(let i=0;i<ids.length;i+=50){
+   aviso.textContent='Aprovando: '+aprovados+' de '+ids.length+'...';
+   const {data,error}=await db.from('listings').update({status:'approved'}).eq('status','pending').in('id',ids.slice(i,i+50)).select('id');
+   if(error)throw error;
+   aprovados+=data?.length??0;
+  }
+  aviso.textContent=aprovados+' anúncio(s) aprovado(s). '+(ids.length-aprovados)+' não alterado(s).';
+ }catch(e){
+  aviso.textContent=(confirmado?'Aprovação interrompida. '+aprovados+' aprovação(ões) confirmada(s). Confira a lista antes de tentar novamente. ':'Nenhum anúncio alterado. ')+(e.message||'Erro de comunicação.');
+ }finally{
+  zixAprovacaoEmLote=false;
+  atualizar.disabled=false;
+  controles.forEach(b=>b.disabled=false);
+  try{await carregar();}catch(e){botao.disabled=true;aviso.textContent+=' Não foi possível atualizar a lista.';}
+  if(confirmado)$('zixHistoryRefresh')?.click();
+ }
+};
 $('atualizar').onclick=carregar;
 verificar();
 </script>
