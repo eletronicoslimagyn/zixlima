@@ -652,3 +652,366 @@ const photos=[];for(let i=0;i<optimized.length;i++){
 // UI inicial funciona mesmo quando o provedor de módulos estiver indisponível.
 async function init(){if(!SUPABASE_URL||!SUPABASE_ANON_KEY){await load();return}try{let lib;try{lib=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')}catch{lib=await import('https://esm.sh/@supabase/supabase-js@2')}db=lib.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;authUI()});const {data}=await db.auth.getUser();user=data.user;authUI()}catch(e){msg('Não foi possível iniciar a conexão: '+e.message)}await load();await zixOpenLinkedAd()}
 init();
+
+
+
+/* ZIX_SEARCH_PREVIEW_V1 */
+(function zixSearchPreview(){
+
+ const input = document.getElementById('term');
+ const form = document.getElementById('searchForm');
+ const city = document.getElementById('city');
+
+ if(!input || !form) return;
+
+ const wrapper = form.parentElement;
+ const panel = document.createElement('section');
+
+ panel.id = 'zixSearchPreview';
+ panel.hidden = true;
+ panel.setAttribute('aria-label','Sugestoes de anuncios');
+ wrapper.append(panel);
+
+ const css = document.createElement('style');
+
+ css.textContent = `
+ #zixSearchPreview[hidden]{
+   display:none!important;
+ }
+ .zix-search-open{
+   z-index:10000!important;
+   overflow:visible!important;
+ }
+ #zixSearchPreview{
+   position:absolute;
+   top:calc(100% + 5px);
+   left:0;
+   right:0;
+   z-index:10001;
+   background:var(--panel,#fff);
+   color:var(--text,#142238);
+   border:1px solid #9eafc2;
+   border-radius:13px;
+   box-shadow:0 12px 32px #0003;
+   max-height:55vh;
+   overflow:auto;
+   padding:5px;
+   box-sizing:border-box;
+ }
+ #zixSearchPreview .zix-result{
+   display:flex!important;
+   align-items:center;
+   gap:12px;
+   width:100%;
+   text-align:left;
+   border:0;
+   border-bottom:1px solid #899bb333;
+   border-radius:7px;
+   background:transparent;
+   color:inherit;
+   padding:10px;
+   cursor:pointer;
+   box-sizing:border-box;
+ }
+ #zixSearchPreview .zix-result:hover,
+ #zixSearchPreview .zix-result:focus-visible{
+   background:#4288c51c;
+ }
+ #zixSearchPreview .zix-result-photo{
+   width:64px;
+   height:64px;
+   flex:0 0 64px;
+   object-fit:contain;
+   background:white;
+   border-radius:7px;
+ }
+ #zixSearchPreview .zix-result-info{
+   flex:1;
+   min-width:0;
+   overflow-wrap:anywhere;
+ }
+ #zixSearchPreview strong{
+   display:block;
+   font-size:14px;
+   line-height:1.35;
+ }
+ #zixSearchPreview .zix-result-price{
+   display:block;
+   color:#1680ce;
+   font-weight:800;
+   font-size:16px;
+   margin-top:3px;
+ }
+ #zixSearchPreview small{
+   display:block;
+   font-size:11px;
+   opacity:.8;
+ }
+ #zixSearchPreview .zix-search-all{
+   display:block;
+   width:100%;
+   padding:12px;
+   background:transparent;
+   border:0;
+   color:inherit;
+   font-weight:700;
+   cursor:pointer;
+ }
+ #zixSearchPreview .zix-search-status{
+   padding:14px;
+   font-size:14px;
+ }
+ @media(max-width:650px){
+   #zixSearchPreview .zix-result-photo{
+     width:55px;
+     height:55px;
+     flex-basis:55px;
+   }
+   #zixSearchPreview strong{
+     font-size:13px;
+   }
+ }
+ `;
+
+ document.head.append(css);
+
+ input.autocomplete = 'off';
+ input.setAttribute('aria-controls',panel.id);
+ input.setAttribute('aria-expanded','false');
+
+ let timer;
+ let controller;
+ let revision = 0;
+
+ function open(){
+   panel.hidden = false;
+   wrapper.classList.add('zix-search-open');
+   input.setAttribute('aria-expanded','true');
+ }
+
+ function close(){
+   revision++;
+   clearTimeout(timer);
+
+   if(controller) controller.abort();
+
+   panel.hidden = true;
+   panel.replaceChildren();
+   wrapper.classList.remove('zix-search-open');
+
+   input.setAttribute('aria-expanded','false');
+ }
+
+ function status(text){
+   const p = document.createElement('div');
+   p.className = 'zix-search-status';
+   p.textContent = text;
+   panel.replaceChildren(p);
+   open();
+ }
+
+ function clean(text){
+   return String(text || '')
+     .replace(/[^\p{L}\p{N}\s-]/gu,' ')
+     .replace(/\s+/g,' ')
+     .trim()
+     .slice(0,100);
+ }
+
+ async function abrirAnuncio(id, rev){
+
+   try{
+     const {data,error} = await db
+       .from('listings')
+       .select('*')
+       .eq('id',id)
+       .eq('status','approved')
+       .or(
+         'zix_expires_at.is.null,zix_expires_at.gt.'+
+         new Date().toISOString()
+       )
+       .maybeSingle();
+
+     if(rev !== revision) return;
+
+     if(error || !data){
+       status('Anuncio indisponivel.');
+       return;
+     }
+
+     close();
+     showDetail(data);
+
+   }catch(e){
+     if(rev === revision){
+       status('Nao foi possivel abrir o anuncio.');
+     }
+   }
+ }
+
+ function render(items,rev){
+
+   if(rev !== revision) return;
+
+   panel.replaceChildren();
+
+   if(!items.length){
+     status('Nenhum anuncio encontrado.');
+     return;
+   }
+
+   for(const item of items){
+
+     const row = document.createElement('button');
+     row.type = 'button';
+     row.className = 'zix-result';
+
+     const foto = safe(item.photos?.[0]);
+
+     if(foto){
+       const img = document.createElement('img');
+       img.className = 'zix-result-photo';
+       img.alt = '';
+       zixLoadThumbnail(img,foto);
+       row.append(img);
+     }
+
+     const info = document.createElement('div');
+     info.className = 'zix-result-info';
+
+     const title = document.createElement('strong');
+     title.textContent = item.title;
+
+     const price = document.createElement('span');
+     price.className = 'zix-result-price';
+     price.textContent = priceText(item);
+
+     const location = document.createElement('small');
+     location.textContent =
+       [item.city,item.state].filter(Boolean).join(' - ');
+
+     info.append(title,price,location);
+     row.append(info);
+
+     row.onclick = ()=>abrirAnuncio(item.id,rev);
+
+     panel.append(row);
+   }
+
+   const all = document.createElement('button');
+   all.type = 'button';
+   all.className = 'zix-search-all';
+   all.textContent = 'Ver todos os resultados';
+
+   all.onclick = ()=>{
+     close();
+     form.requestSubmit();
+   };
+
+   panel.append(all);
+   open();
+ }
+
+ async function buscar(rev){
+
+   if(rev !== revision) return;
+
+   const texto = clean(input.value);
+
+   if(texto.length < 2){
+     close();
+     return;
+   }
+
+   if(!db){
+     status('Conexao ainda indisponivel.');
+     return;
+   }
+
+   controller = new AbortController();
+   const signal = controller.signal;
+
+   status('Buscando anuncios...');
+
+   try{
+
+     let query = db.from('listings')
+       .select('id,title,price,city,state,category,photos')
+       .eq('status','approved')
+       .or(
+         'zix_expires_at.is.null,zix_expires_at.gt.'+
+         new Date().toISOString()
+       );
+
+     for(const word of texto.split(' ').slice(0,8)){
+       query = query.ilike('title','%'+word+'%');
+     }
+
+     const cidade = clean(city?.value);
+
+     if(cidade){
+       query = query.ilike('city','%'+cidade+'%');
+     }
+
+     const {data,error} = await query
+       .order('created_at',{ascending:false})
+       .limit(6)
+       .abortSignal(signal);
+
+     if(rev !== revision || signal.aborted) return;
+
+     if(error) throw error;
+
+     render(data || [],rev);
+
+   }catch(e){
+
+     if(rev === revision && !signal.aborted){
+       status('Busca indisponivel. Tente novamente.');
+     }
+
+   }
+ }
+
+ function agendar(){
+
+   close();
+
+   if(clean(input.value).length < 2) return;
+
+   const rev = revision;
+
+   timer = setTimeout(()=>buscar(rev),300);
+ }
+
+ input.addEventListener('input',agendar);
+ input.addEventListener('focus',agendar);
+
+ if(city){
+   city.addEventListener('input',agendar);
+ }
+
+ form.addEventListener('submit',close);
+
+ document.addEventListener('pointerdown',e=>{
+   if(!panel.contains(e.target) && !form.contains(e.target)){
+     close();
+   }
+ });
+
+ input.addEventListener('keydown',e=>{
+   if(e.key === 'ArrowDown' && !panel.hidden){
+     e.preventDefault();
+     panel.querySelector('button')?.focus();
+   }
+ });
+
+ document.addEventListener('keydown',e=>{
+   if(e.key === 'Escape' && !panel.hidden){
+     close();
+     input.focus({preventScroll:true});
+     close();
+   }
+ });
+
+})();
