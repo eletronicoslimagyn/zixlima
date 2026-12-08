@@ -655,7 +655,7 @@ init();
 
 
 
-/* ZIX_SEARCH_PREVIEW_V1 */
+/* ZIX_SEARCH_PREVIEW_V2_A11Y */
 (function zixSearchPreview(){
 
  const input = document.getElementById('term');
@@ -670,7 +670,18 @@ init();
  panel.id = 'zixSearchPreview';
  panel.hidden = true;
  panel.setAttribute('aria-label','Sugestoes de anuncios');
- wrapper.append(panel);
+ const live = document.createElement('div');
+ live.id = 'zixSearchLive';
+ live.setAttribute('role','status');
+ live.setAttribute('aria-live','polite');
+ live.setAttribute('aria-atomic','true');
+
+ live.style.cssText =
+   'position:absolute;width:1px;height:1px;' +
+   'padding:0;margin:-1px;overflow:hidden;' +
+   'clip:rect(0,0,0,0);white-space:nowrap;border:0;';
+
+ wrapper.append(live,panel);
 
  const css = document.createElement('style');
 
@@ -777,7 +788,7 @@ init();
 
  input.autocomplete = 'off';
  input.setAttribute('aria-controls',panel.id);
- input.setAttribute('aria-expanded','false');
+ input.removeAttribute('aria-expanded');
 
  let timer;
  let controller;
@@ -786,7 +797,6 @@ init();
  function open(){
    panel.hidden = false;
    wrapper.classList.add('zix-search-open');
-   input.setAttribute('aria-expanded','true');
  }
 
  function close(){
@@ -799,13 +809,14 @@ init();
    panel.replaceChildren();
    wrapper.classList.remove('zix-search-open');
 
-   input.setAttribute('aria-expanded','false');
+   live.textContent = '';
  }
 
  function status(text){
    const p = document.createElement('div');
    p.className = 'zix-search-status';
    p.textContent = text;
+   live.textContent = text;
    panel.replaceChildren(p);
    open();
  }
@@ -908,7 +919,14 @@ init();
      form.requestSubmit();
    };
 
+
    panel.append(all);
+
+   live.textContent =
+     items.length +
+     ' sugestoes de anuncios disponiveis. ' +
+     'Use as setas para navegar pelos resultados.';
+
    open();
  }
 
@@ -1000,10 +1018,53 @@ init();
  });
 
  input.addEventListener('keydown',e=>{
-   if(e.key === 'ArrowDown' && !panel.hidden){
+   if(panel.hidden) return;
+
+   const buttons = Array.from(
+     panel.querySelectorAll('button')
+   );
+
+   if(!buttons.length) return;
+
+   if(e.key === 'ArrowDown'){
      e.preventDefault();
-     panel.querySelector('button')?.focus();
+     buttons[0].focus();
    }
+
+   if(e.key === 'ArrowUp'){
+     e.preventDefault();
+     buttons[buttons.length - 1].focus();
+   }
+ });
+
+ panel.addEventListener('keydown',e=>{
+   const buttons = Array.from(
+     panel.querySelectorAll('button')
+   );
+
+   const current = buttons.indexOf(
+     document.activeElement
+   );
+
+   if(current < 0) return;
+
+   let next = current;
+
+   if(e.key === 'ArrowDown'){
+     next = (current + 1) % buttons.length;
+   }else if(e.key === 'ArrowUp'){
+     next = (current - 1 + buttons.length)
+       % buttons.length;
+   }else if(e.key === 'Home'){
+     next = 0;
+   }else if(e.key === 'End'){
+     next = buttons.length - 1;
+   }else{
+     return;
+   }
+
+   e.preventDefault();
+   buttons[next].focus();
  });
 
  document.addEventListener('keydown',e=>{
