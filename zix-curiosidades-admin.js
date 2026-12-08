@@ -6,7 +6,7 @@
   'use strict';
   const REPO = 'eletronicoslimagyn/zixlima';
   const PATH = 'curiosidades/index.html';
-  const URL = 'https://api.github.com/repos/' + REPO + '/contents/' + PATH;
+  const GITHUB_API = 'https://api.github.com/repos/' + REPO + '/contents/' + PATH;
   const $ = id => document.getElementById(id);
   const BASE = [
     ['informática', 'Informática'],
@@ -159,7 +159,14 @@
     article.append(heading,text);
     if (item.url) {
       const link = doc.createElement('a');
-      link.href = verifiedLink(item.url);
+      try {
+        link.href = verifiedLink(item.url);
+      } catch (error) {
+        throw new Error(
+          'Link invalido no item "' +
+          item.title + '": ' + error.message
+        );
+      }
       link.target='_blank'; link.rel='noopener noreferrer';
       link.textContent = item.type === 'download' ? 'Abrir página oficial ou recomendada de download' : item.type === 'tutorial' ? 'Ler tutorial' : 'Visitar site útil';
       article.append(link,doc.createTextNode(' · '));
@@ -225,7 +232,7 @@
     try {
       message('Lendo a última versão no GitHub...');
       const headers={Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'};
-      const get=await fetch(URL+'?ref=main', {headers,cache:'no-store'});
+      const get=await fetch(GITHUB_API+'?ref=main', {headers,cache:'no-store'});
       const old=await get.json();
       if(!get.ok)throw new Error('HTTP '+get.status+': '+(old.message||'Erro ao ler arquivo no GitHub'));
       const original=parseBase64(old.content);
@@ -235,7 +242,7 @@
       const html=buildPage(original);
       if(new TextEncoder().encode(html).length > 950000)throw new Error('A página ficou grande demais. Considere criar páginas próprias para os guias mais longos.');
       message('Gravando a atualização no GitHub...');
-      const put=await fetch(URL, {method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({message:'Atualizar Curiosidades pelo Admin',sha:old.sha,branch:'main',content:base64Utf8(html)})});
+      const put=await fetch(GITHUB_API, {method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({message:'Atualizar Curiosidades pelo Admin',sha:old.sha,branch:'main',content:base64Utf8(html)})});
       const result=await put.json();
       if(!put.ok)throw new Error('HTTP '+put.status+': '+(result.message||'Falha ao gravar no GitHub'));
       const generated=new DOMParser().parseFromString(html,'text/html');
