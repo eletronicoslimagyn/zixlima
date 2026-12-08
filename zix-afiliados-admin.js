@@ -3,7 +3,7 @@ import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2
 const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id), form=$('zixAfiliadoForm'), status=$('zixAffiliateAdminStatus'), list=$('zixAffiliateAdminList');
 const fail=e=>{status.textContent='Erro: '+(e?.message||String(e));};
-const allowedHost=(store,url)=>{const h=new URL(url).hostname.toLowerCase();return (store==='mercadolivre'&&(/(^|\.)mercadolivre\.com\.br$|(^|\.)mercadolivre\.com$|(^|\.)meli\.la$|(^|\.)mercadolibre\.com$/.test(h)))||(store==='shopee'&&(/(^|\.)shopee\.com\.br$|(^|\.)shopee\.com$|(^|\.)s\.shopee\.com\.br$/.test(h))));};
+const allowedHost=(store,url)=>{const h=new URL(url).hostname.toLowerCase();return (store==='mercadolivre'&&(/(^|\.)mercadolivre\.com\.br$|(^|\.)mercadolivre\.com$|(^|\.)meli\.la$|(^|\.)mercadolibre\.com$/.test(h)))||(store==='shopee'&&(/(^|\.)shopee\.com\.br$|(^|\.)shopee\.com$|(^|\.)s\.shopee\.com\.br$/.test(h)));};
 const httpsUrl=(v)=>{const u=new URL(v);if(u.protocol!=='https:')throw Error('Use somente links HTTPS.');return u.href;};
 async function assertAdmin(){
  const {data:{user},error}=await db.auth.getUser();if(error||!user)throw Error('Entre como administrador.');
