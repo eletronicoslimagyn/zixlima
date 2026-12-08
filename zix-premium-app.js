@@ -89,8 +89,83 @@ function zixShareControls(x){
   controls.append(share,copy,whatsapp);
   return controls;
 }
+
+// ZIX_PRODUCT_STATUS_V1
+
+const zixProductLabels = {
+    novo: 'Novo',
+    usado: 'Usado',
+    recondicionado: 'Recondicionado'
+};
+
+function zixProductRead(value) {
+    const text = String(value || '');
+
+    const pattern =
+        /(?:^|\r?\n)\[ZIX_PRODUTO:(novo|usado|recondicionado|nao_informado):(disponivel|esgotado)\]\s*$/;
+
+    const match = text.match(pattern);
+
+    return {
+        condition: match ? match[1] : 'nao_informado',
+        stock: match ? match[2] : 'disponivel',
+        description: match
+            ? text.slice(0, match.index).trimEnd()
+            : text
+    };
+}
+
+function zixProductEncode(description, form) {
+    const condition = String(
+        form.get('zix_condition') || 'nao_informado'
+    );
+
+    const stock = String(
+        form.get('zix_stock') || 'disponivel'
+    );
+
+    if (![
+        'novo','usado',
+        'recondicionado','nao_informado'
+    ].includes(condition)) {
+        throw Error('Condicao invalida.');
+    }
+
+    if (!['disponivel','esgotado'].includes(stock)) {
+        throw Error('Disponibilidade invalida.');
+    }
+
+    const clean = zixProductRead(description).description;
+
+    if (condition === 'nao_informado'
+        && stock === 'disponivel') {
+        return clean;
+    }
+
+    return clean + '\n[ZIX_PRODUTO:'
+        + condition + ':' + stock + ']';
+}
+
 function showDetail(x){
-  const r=$('detail');r.replaceChildren(el('h2','',x.title));
+  const r=$('detail');
+    r.replaceChildren(el('h2','',x.title));
+
+    const info = zixProductRead(x.description);
+
+    if (info.stock === 'esgotado') {
+        r.append(el(
+            'p','zix-detail-soldout','PRODUTO ESGOTADO'
+        ));
+    }
+
+    if (zixProductLabels[info.condition]) {
+        r.append(el(
+            'span',
+            'zix-condition-badge zix-condition-'
+                + info.condition,
+            zixProductLabels[info.condition]
+        ));
+    }
   const urls=(x.photos||[]).map(safe).filter(Boolean);
   if(urls.length){
     const img=el('img','detailPhoto');img.src=urls[0];img.alt='Foto do anúncio';r.append(img);
@@ -98,7 +173,7 @@ function showDetail(x){
     urls.forEach(url=>{const t=el('img');t.alt='Ver foto';zixLoadThumbnail(t,url);t.onclick=()=>img.src=url;strip.append(t)});
     r.append(strip);
   }
-  r.append(el('h2','price',priceText(x)),el('p','muted',`${x.city} - ${x.state} · ${label[x.category]||'Outros'}`),el('p','detailDescription',x.description));
+  r.append(el('h2','price',priceText(x)),el('p','muted',`${x.city} - ${x.state} · ${label[x.category]||'Outros'}`),el('p','detailDescription',zixProductRead(x.description).description));
   const phone=zixWhatsPhone(x.phone);
   if(phone){
     const a=el('a','primary','Conversar no WhatsApp');
@@ -184,7 +259,10 @@ function editListing(x){
   set('state',x.state);
   set('phone',x.phone);
 
-  let description=x.description||'';
+  const productInfo = zixProductRead(x.description);
+    set('zix_condition', productInfo.condition);
+    set('zix_stock', productInfo.stock);
+    let description = productInfo.description;
 
   if(x.category==='alugueis'){
     const campos={
@@ -342,7 +420,17 @@ function card(x,isMine=false){
   const url=safe(x.photos?.[0]);
   if(url){const img=el('img','cover');img.alt='Foto do anúncio';zixLoadThumbnail(img,url);c.append(img)}
   else c.append(el('div','placeholder',icon[x.category]||'📦'));
-  const body=el('div','cardbody');
+  const product = zixProductRead(x.description);
+
+    if (product.stock === 'esgotado') {
+        c.classList.add('zix-product-soldout');
+        const badge = el(
+            'span','zix-soldout-badge','ESGOTADO'
+        );
+        c.append(badge);
+    }
+
+    const body=el('div','cardbody');
   body.append(el('p','status','Código: '+(x.zix_code||x.id)),el('div','price',priceText(x)),el('h3','',x.title),el('p','muted',`${x.city} - ${x.state}`),el('span','chip',zpAdCategory(x)));
   if(isMine){
     const expired=x.zix_expires_at&&new Date(x.zix_expires_at).getTime()<=Date.now();
@@ -357,7 +445,19 @@ function card(x,isMine=false){
   }
   if(isMine&&zixIsPublished(x))body.append(zixShareControls(x));
   else if(isMine)body.append(el('p','zix-share-pending','🔒 Link disponível após aprovação e enquanto o anúncio estiver ativo.'));
-  c.append(body);c.onclick=()=>showDetail(x);return c;
+  if (zixProductLabels[product.condition]) {
+        const badge = el(
+            'span',
+            'zix-condition-badge zix-condition-'
+                + product.condition,
+            zixProductLabels[product.condition]
+        );
+        body.append(badge);
+    }
+
+    c.append(body);
+    c.onclick=()=>showDetail(x);
+    return c;
 }
 
 async function load(append=false){const area=$('listing');if(!append){page=0;if(!area.querySelector('.zix-loading-card'))area.replaceChildren()}if(!db){area.replaceChildren();area.removeAttribute('aria-busy');msg('Conexão com Supabase indisponível. Verifique a internet e o arquivo config.js.');area.append(el('div','empty','Não foi possível carregar os anúncios.'));return}try{let q=db.from('listings').select('*').eq('status','approved').or('zix_expires_at.is.null,zix_expires_at.gt.'+new Date().toISOString());const term=$('term').value.trim().replace(/[%_,()]/g,''),city=$('city').value.trim().replace(/[%_,()]/g,'');if(term)q=q.ilike('title',`%${term}%`);if(city)q=q.ilike('city',`%${city}%`);if(cat)q=q.eq('category',cat);else if(zpGroup){const clause=zpGroupClause(zpGroup);if(clause)q=q.or(clause);}if(zpMin.value!==''&&Number.isFinite(Number(zpMin.value)))q=q.gte('price',Number(zpMin.value));if(zpMax.value!==''&&Number.isFinite(Number(zpMax.value)))q=q.lte('price',Number(zpMax.value));
@@ -617,7 +717,8 @@ const photos=[];for(let i=0;i<optimized.length;i++){
  const file=optimized[i];
  if(zixPhotoInfo)zixPhotoInfo.textContent=`Enviando foto ${i+1} de ${optimized.length} (${window.ZixImageOptimizer.formatSize(file.size)})...`;
  photos.push(await zixUploadR2(file));
-}const phone=String(f.get('phone')||'').replace(/\D/g,'');if(phone&&(phone.length<10||phone.length>15))throw Error('WhatsApp inválido.');let description=String(f.get('description')||'').trim();const zpValue=selected.sub||'';if(zpValue)description='SUBCATEGORIA: '+zpValue+'\n'+description;if(f.get('category')==='alugueis'){const type=String(f.get('rental_type')||''),period=String(f.get('rental_period')||'');if(!type||!period)throw Error('Informe o tipo e período do aluguel.');description=`TIPO DE ALUGUEL: ${type}\nPERÍODO: ${period}\nQUARTOS: ${f.get('rental_rooms')||'Não informado'}\nCAUÇÃO: ${f.get('rental_deposit')||'A combinar'}\n\n${description}`}const payload={user_id:user.id,title:String(f.get('title')).trim(),description,category:String(f.get('category')),price:Number(f.get('price')),city:String(f.get('city')).trim(),state:String(f.get('state')).trim().toUpperCase(),phone:phone||null,photos,status:'pending'};if(editingId){
+}const phone=String(f.get('phone')||'').replace(/\D/g,'');if(phone&&(phone.length<10||phone.length>15))throw Error('WhatsApp inválido.');let description=String(f.get('description')||'').trim();const zpValue=selected.sub||'';if(zpValue)description='SUBCATEGORIA: '+zpValue+'\n'+description;if(f.get('category')==='alugueis'){const type=String(f.get('rental_type')||''),period=String(f.get('rental_period')||'');if(!type||!period)throw Error('Informe o tipo e período do aluguel.');description=`TIPO DE ALUGUEL: ${type}\nPERÍODO: ${period}\nQUARTOS: ${f.get('rental_rooms')||'Não informado'}\nCAUÇÃO: ${f.get('rental_deposit')||'A combinar'}\n\n${description}`}description = zixProductEncode(description, f);
+    const payload={user_id:user.id,title:String(f.get('title')).trim(),description,category:String(f.get('category')),price:Number(f.get('price')),city:String(f.get('city')).trim(),state:String(f.get('state')).trim().toUpperCase(),phone:phone||null,photos,status:'pending'};if(editingId){
   const {error}=await db.rpc('zix_edit_own_listing',{
     p_id:editingId,
     p_title:payload.title,
